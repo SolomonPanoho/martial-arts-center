@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Martial Arts Center – 172 High Street hall planner</title>
+<style>
+:root{--ink:#12233d;--muted:#5b6b82;--line:#d5dde8;--accent:#1565c0;--soft:#e3eefb;--bg:#f3f6fa;--green:#2e7d32;--red:#c62828}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:14px;color:var(--ink);background:var(--bg);display:grid;grid-template-rows:auto 1fr;grid-template-columns:1fr 290px;height:100vh}
+header{grid-column:1/3;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:#fff;border-bottom:1px solid var(--line)}
+.grp{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding-right:8px;border-right:1px solid var(--line)}
+.grp:last-child{border-right:0}
+#planName{font:600 16px/1.2 inherit;font-family:inherit;border:1px solid transparent;border-radius:6px;padding:5px 6px;width:190px;color:var(--ink)}
+#planName:hover,#planName:focus{border-color:var(--line)}
+button,select{font:inherit;font-size:13px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+header select{max-width:175px}
+button:hover,select:hover{border-color:var(--accent)}
+button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.pdf{background:var(--green);color:#fff;border-color:var(--green);font-weight:600}
+button.danger{color:var(--red)}
+label.chk{font-size:13px;display:flex;gap:4px;align-items:center;cursor:pointer}
+#stage{position:relative;overflow:hidden;background:#fff}
+#plan{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#hint{position:absolute;left:10px;bottom:10px;background:rgba(18,35,61,.88);color:#fff;padding:7px 11px;border-radius:8px;font-size:13px;pointer-events:none;max-width:70%}
+#hint:empty{display:none}
+#legend{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;min-width:200px}
+#legend:empty{display:none}
+#legend b{display:block;margin-bottom:4px;font-size:13px}
+#legend div{display:flex;align-items:center;gap:6px;margin:3px 0}
+#legend i{width:14px;height:14px;border:2px solid;border-radius:3px;flex:none}
+#legend span{margin-left:auto;font-weight:600;padding-left:10px}
+#legend .tot{border-top:1px solid var(--line);padding-top:4px;margin-top:5px}
+aside{border-left:1px solid var(--line);background:#fff;padding:14px;overflow:auto;line-height:1.45}
+aside h2{font-size:15px;margin:0 0 8px}
+aside label{display:block;margin:10px 0 3px;color:var(--muted);font-size:13px}
+aside input[type=text],aside input[type=number],aside select{width:100%;padding:7px;border:1px solid var(--line);border-radius:6px;font:inherit}
+aside ul{padding-left:18px;margin:6px 0}
+aside li{margin-bottom:5px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.note{background:#fff6d8;border:1px solid #efd58a;border-radius:8px;padding:9px;margin-top:12px}
+.small{color:var(--muted);font-size:12px}
+#printHead{display:none}
+.layer-sel{pointer-events:all}
+@media print{
+  body{display:block;height:auto;background:#fff}
+  header,aside,#hint{display:none!important}
+  #printHead{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #12233d;padding-bottom:6px;margin-bottom:6px}
+  #printHead h1{font-size:20px;margin:0}
+  #printHead p{margin:0;font-size:11px;color:#444;text-align:right}
+  #stage{height:var(--ph,165mm);overflow:visible}
+  #plan{height:var(--ph,165mm)}
+  .grid,.noprint{display:none}
+}
+</style>
+<style id="pageStyle">@page{size:A4 landscape;margin:12mm}</style>
+</head>
+<body>
+<header>
+  <div class="grp"><input id="planName" aria-label="Plan name" value="Martial Arts Center plan"></div>
+  <div class="grp">
+    <button id="mSelect" class="on" title="Pick and move things">Move things</button>
+    <button id="mWall" title="Click to start a wall, click again to end it">Draw wall</button>
+  </div>
+  <div class="grp">
+    <select id="aOpen" aria-label="Add a door or window"><option value="">+ Door / window…</option></select>
+    <select id="aJudo" aria-label="Add judo things"><option value="">+ Judo…</option></select>
+    <select id="aTkd" aria-label="Add taekwondo things"><option value="">+ Taekwondo…</option></select>
+    <select id="aLaundry" aria-label="Add laundromat things"><option value="">+ Laundromat…</option></select>
+    <select id="aShared" aria-label="Add shared things"><option value="">+ Shared / building…</option></select>
+    <select id="aZone" aria-label="Add a colour zone or floor"><option value="">+ Colour zone / floor…</option></select>
+    <button id="aLabel">+ Room name</button>
+    <button id="mMeasure" title="Click two points to measure between them">📏 Measure</button>
+  </div>
+  <div class="grp">
+    <button id="bUndo" title="Undo (⌘Z)">↶ Undo</button>
+    <button id="bRedo" title="Redo (⇧⌘Z)">↷ Redo</button>
+  </div>
+  <div class="grp">
+    <button id="zOut" title="Zoom out">−</button>
+    <button id="zIn" title="Zoom in">+</button>
+    <button id="zFit" title="Show the whole hall">Fit</button>
+  </div>
+  <div class="grp">
+    <label class="chk"><input type="checkbox" id="cDims" checked> Wall lengths</label>
+    <label class="chk"><input type="checkbox" id="cJoin" checked> Keep corners joined</label>
+    <label class="chk" title="Line things up on a 10 cm grid"><input type="checkbox" id="cSnap" checked> Snap</label>
+    <label class="chk" title="Show the walls as drawn in 1966, in faint orange, under your new layout"><input type="checkbox" id="cOrig"> Show 1966 walls</label>
+  </div>
+  <div class="grp">
+    <select id="vers" aria-label="Versions"><option value="">Versions…</option></select>
+    <button id="bSaveFile" title="Download a copy of this plan to your Mac">Save file</button>
+    <button id="bOpenFile" title="Open a plan file you saved">Open file</button>
+    <input type="file" id="fileIn" accept=".json,application/json" hidden>
+    <button id="bReset" class="danger" title="Go back to the hall as drawn in 1966">Start again</button>
+  </div>
+  <div class="grp">
+    <select id="paper" aria-label="Paper size" title="Paper size for the PDF">
+      <option value="A4 landscape">A4 across</option><option value="A4 portrait">A4 tall</option>
+      <option value="A3 landscape">A3 across</option><option value="A3 portrait">A3 tall</option>
+    </select>
+    <button id="bPdf" class="pdf">Save as PDF</button>
+  </div>
+</header>
+<div id="stage">
+  <div id="printHead"><h1 id="phName"></h1><p id="phNote"></p></div>
+  <svg id="plan" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="gMinor" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#f1f4f8" stroke-width="0.6"/></pattern>
+      <pattern id="gMajor" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#gMinor)"/><path d="M100 0H0V100" fill="none" stroke="#dfe5ee" stroke-width="1"/></pattern>
+      <pattern id="deck" width="40" height="14" patternUnits="userSpaceOnUse"><rect width="40" height="14" fill="#f5efe3"/><path d="M0 13.5H40" stroke="#d6c6a6" stroke-width="1"/></pattern>
+      <pattern id="lawn" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#e4f1d9"/><path d="M4 8l2-4 2 4M16 20l2-4 2 4" fill="none" stroke="#8fbf6f" stroke-width="1"/></pattern>
+      <pattern id="paving" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#eceae6"/><path d="M40 0H0V40" fill="none" stroke="#cdc8bf" stroke-width="1.2"/></pattern>
+      <pattern id="garden" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#ece0cc"/><circle cx="5" cy="5" r="2.5" fill="#94b878"/><circle cx="15" cy="14" r="2" fill="#7fa863"/></pattern>
+      <pattern id="gravel" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#f1f0ec"/><circle cx="3" cy="3" r="1.2" fill="#b6b2a8"/><circle cx="9" cy="8" r="1" fill="#a7a398"/></pattern>
+      <pattern id="carpet" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#eef0f8"/><circle cx="5" cy="5" r="0.8" fill="#d8dcec"/></pattern>
+      <pattern id="tiles" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#f4f7f9"/><path d="M30 0H0V30" fill="none" stroke="#cfd8e0" stroke-width="1"/></pattern>
+      <pattern id="timber" width="90" height="13" patternUnits="userSpaceOnUse"><rect width="90" height="13" fill="#f4e7d3"/><path d="M0 12.5H90M60 0V13" stroke="#dcc4a0" stroke-width="1"/></pattern>
+      <pattern id="redHatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#fde8e8"/><path d="M0 0V10" stroke="#e57373" stroke-width="3"/></pattern>
+      <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8" stroke="#8a7560" stroke-width="2"/></pattern>
+    </defs>
+    <rect class="grid" x="-5000" y="-5000" width="10000" height="10000" fill="url(#gMajor)"/>
+    <g id="world"></g>
+  </svg>
+  <div id="hint"></div>
+  <div id="legend"></div>
+</div>
+<aside id="panel"></aside>
+
+<script>
+"use strict";
+const S = 100;                 // drawing units per metre (1 unit = 1 cm)
+const KEY = "high-street-hall-planner-v1";
+const $ = s => document.querySelector(s);
+const svg = $("#plan"), world = $("#world");
+const r2 = v => Math.round(v * 100) / 100;
+const snap = (v, st) => r2(Math.round(v / st) * st);
+let snapOn = true;
+const SN = (v, st) => snapOn ? snap(v, st) : r2(v);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let uid = 1;
+const nid = () => "x" + Date.now().toString(36) + (uid++);
+
+const KINDS = {
+  // ----- Judo
+  tatami2:   { m: "judo", g: "Mats", name: "Tatami mat 1 × 2 m", w: 1, h: 2, as: "tatami" },
+  tatami1:   { m: "judo", g: "Mats", name: "Tatami mat 1 × 1 m", w: 1, h: 1, as: "tatami" },
+  matarea:   { m: "judo", g: "Mats", name: "Judo mat area (counts the mats)", w: 8, h: 10 },
+  safety:    { m: "judo", g: "Mats", name: "Safety border ring (1 m wide)", w: 10, h: 12 },
+  crash:     { m: "judo", g: "Mats", name: "Crash mat 2 × 1.2 m", w: 2, h: 1.2, fill: "#bcd3f0", text: "Crash mat" },
+  mattrolley:{ m: "judo", g: "Mats", name: "Mat storage trolley", w: 2.1, h: 1.1, as: "trolley", text: "Mat trolley" },
+  dummy:     { m: "judo", g: "Training gear", name: "Throwing dummy rack", w: 2, h: 0.6, fill: "#f1e6d6", text: "Dummies" },
+  gihooks:   { m: "judo", g: "Training gear", name: "Gi hooks / bag rail (on wall)", w: 3, h: 0.25, as: "hooks" },
+  weights:   { m: "judo", g: "Training gear", name: "Weights area (rack and bench)", w: 3, h: 2, fill: "#eceff1", text: "Weights" },
+  jkiosk:    { m: "judo", g: "Screens and seats", name: "Judo touchscreen kiosk (sign in)", w: 0.6, h: 0.5, as: "kiosk", text: "Kiosk" },
+  scoreboard:{ m: "judo", g: "Screens and seats", name: "Scoreboard (on wall)", w: 1.5, h: 0.2, fill: "#263238", dark: 1, text: "Score" },
+  jseats:    { m: "judo", g: "Screens and seats", name: "Viewing seats (row of 5)", w: 2.5, h: 0.5, as: "seats" },
+  jbench:    { m: "judo", g: "Screens and seats", name: "Viewing bench", w: 3, h: 0.4, fill: "#f4e7d3", text: "Bench" },
+  // ----- Taekwondo
+  puzzle:    { m: "tkd", g: "Mats", name: "Puzzle mat 1 × 1 m", w: 1, h: 1, as: "puzzle" },
+  tkdarea:   { m: "tkd", g: "Mats", name: "Taekwondo mat area (counts the mats)", w: 8, h: 8 },
+  ring:      { m: "tkd", g: "Mats", name: "Competition ring (8 m octagon)", w: 10, h: 10 },
+  kickbag:   { m: "tkd", g: "Training gear", name: "Free-standing kick bag", w: 0.6, h: 0.6, as: "bag" },
+  hangbag:   { m: "tkd", g: "Training gear", name: "Hanging bag", w: 0.45, h: 0.45, as: "bag" },
+  padrack:   { m: "tkd", g: "Training gear", name: "Pads and gear rack", w: 1.5, h: 0.5, fill: "#fde0dc", text: "Pads" },
+  mirror:    { m: "tkd", g: "Training gear", name: "Mirror wall", w: 4, h: 0.08, as: "mirror" },
+  tseats:    { m: "tkd", g: "Training gear", name: "Viewing seats (row of 5)", w: 2.5, h: 0.5, as: "seats" },
+  // ----- Laundromat
+  w9:        { m: "laundry", g: "Washers", name: "Washer 9 kg (small)", w: 0.7, h: 0.75, as: "washer", text: "W9" },
+  w13:       { m: "laundry", g: "Washers", name: "Washer 13 kg", w: 0.72, h: 0.8, as: "washer", text: "W13" },
+  w20:       { m: "laundry", g: "Washers", name: "Washer 20 kg (big)", w: 0.83, h: 1.0, as: "washer", text: "W20" },
+  w30:       { m: "laundry", g: "Washers", name: "Washer 30 kg (duvets)", w: 0.98, h: 1.15, as: "washer", text: "W30" },
+  wdstack:   { m: "laundry", g: "Washers", name: "Stacked washer + dryer", w: 0.75, h: 0.85, as: "washer", text: "W/D" },
+  d16:       { m: "laundry", g: "Dryers", name: "Dryer 16 kg", w: 0.8, h: 1.0, as: "dryer", text: "D16" },
+  d25:       { m: "laundry", g: "Dryers", name: "Dryer 25 kg", w: 0.9, h: 1.2, as: "dryer", text: "D25" },
+  d35:       { m: "laundry", g: "Dryers", name: "Dryer 35 kg (big)", w: 1.0, h: 1.35, as: "dryer", text: "D35" },
+  dstack:    { m: "laundry", g: "Dryers", name: "Stacked dryer (2 × 16 kg)", w: 0.8, h: 1.05, as: "dryer", text: "2×D" },
+  changem:   { m: "laundry", g: "Paying", name: "Change and payment machine", w: 0.6, h: 0.5, as: "kiosk", text: "Pay" },
+  lkiosk:    { m: "laundry", g: "Paying", name: "Touchscreen kiosk (pay / app)", w: 0.5, h: 0.45, as: "kiosk", text: "Kiosk" },
+  vend:      { m: "laundry", g: "Paying", name: "Vending machine (soap / snacks)", w: 1.0, h: 0.85, fill: "#fff3e0", text: "Vend" },
+  fold:      { m: "laundry", g: "Furniture", name: "Folding bench", w: 2.4, h: 0.75, fill: "#ececec", text: "Folding" },
+  lseats:    { m: "laundry", g: "Furniture", name: "Seats (row of 4)", w: 2.0, h: 0.5, as: "seats" },
+  ltrolley:  { m: "laundry", g: "Furniture", name: "Laundry trolley", w: 0.6, h: 0.9, as: "trolley" },
+  lsink:     { m: "laundry", g: "Furniture", name: "Laundry sink / tub", w: 0.6, h: 0.6, as: "tub" },
+  lhwc:      { m: "laundry", g: "Furniture", name: "Hot water cylinder", w: 0.7, h: 0.7, as: "round", text: "HWC" },
+  // ----- Shared: people and rooms
+  reception: { m: "shared", g: "People and rooms", name: "Reception desk", w: 2.4, h: 0.8, fill: "#f4e7d3", text: "Reception" },
+  officedesk:{ m: "shared", g: "People and rooms", name: "Office desk and chair", w: 1.4, h: 0.7, as: "desk" },
+  table:     { m: "shared", g: "People and rooms", name: "Table (6 seats)", w: 1.8, h: 0.9 },
+  chair:     { m: "shared", g: "People and rooms", name: "Chair", w: 0.5, h: 0.5 },
+  sofa:      { m: "shared", g: "People and rooms", name: "Couch", w: 2.0, h: 0.9 },
+  lockers:   { m: "shared", g: "People and rooms", name: "Lockers", w: 1.8, h: 0.5 },
+  cbench:    { m: "shared", g: "People and rooms", name: "Changing room bench", w: 2.0, h: 0.4, fill: "#f4e7d3", text: "Bench" },
+  shelves:   { m: "shared", g: "People and rooms", name: "Storage shelves", w: 2.0, h: 0.5, as: "shelf" },
+  cupboard:  { m: "shared", g: "People and rooms", name: "Storage cupboard", w: 1.2, h: 0.6, as: "pantry", text: "Store" },
+  // Kitchen
+  bench:     { m: "shared", g: "Kitchen", name: "Kitchen bench", w: 2.4, h: 0.6 },
+  island:    { m: "shared", g: "Kitchen", name: "Island bench", w: 2.4, h: 0.9, text: "Island" },
+  sink:      { m: "shared", g: "Kitchen", name: "Kitchen sink", w: 0.8, h: 0.5 },
+  stove:     { m: "shared", g: "Kitchen", name: "Stove / oven", w: 0.6, h: 0.6 },
+  dishwasher:{ m: "shared", g: "Kitchen", name: "Dishwasher", w: 0.6, h: 0.6, text: "DW" },
+  fridge:    { m: "shared", g: "Kitchen", name: "Fridge", w: 0.8, h: 0.7, text: "Fridge" },
+  pantry:    { m: "shared", g: "Kitchen", name: "Pantry", w: 0.9, h: 0.6, text: "Pantry" },
+  urn:       { m: "shared", g: "Kitchen", name: "Hot water urn / Zip", w: 0.4, h: 0.3, text: "Zip" },
+  // Toilets and bathroom
+  toilet:    { m: "shared", g: "Toilets and bathroom", name: "Toilet", w: 0.4, h: 0.7 },
+  acctoilet: { m: "shared", g: "Toilets and bathroom", name: "Accessible toilet room (wheelchair)", w: 1.9, h: 2.2 },
+  urinal:    { m: "shared", g: "Toilets and bathroom", name: "Urinal", w: 0.4, h: 0.35 },
+  basin:     { m: "shared", g: "Toilets and bathroom", name: "Hand basin", w: 0.6, h: 0.45 },
+  vanity2:   { m: "shared", g: "Toilets and bathroom", name: "Double basin bench", w: 1.2, h: 0.5 },
+  shower:    { m: "shared", g: "Toilets and bathroom", name: "Shower", w: 0.9, h: 0.9 },
+  babychange:{ m: "shared", g: "Toilets and bathroom", name: "Baby change table", w: 0.9, h: 0.6, text: "Baby" },
+  handdryer: { m: "shared", g: "Toilets and bathroom", name: "Hand dryer", w: 0.3, h: 0.15 },
+  // Signs and screens
+  wallsign:  { m: "shared", g: "Signs and screens", name: "Wall sign (outside)", w: 4, h: 0.12, fill: "#1565c0", dark: 1, text: "SIGN" },
+  lightbox:  { m: "shared", g: "Signs and screens", name: "Lightbox sign", w: 1.2, h: 0.2, fill: "#fff59d", text: "Lightbox" },
+  decal:     { m: "shared", g: "Signs and screens", name: "Window decal", w: 1.5, h: 0.06, fill: "#90caf9" },
+  aframe:    { m: "shared", g: "Signs and screens", name: "A-frame sign (footpath)", w: 0.6, h: 0.5 },
+  notice:    { m: "shared", g: "Signs and screens", name: "Noticeboard", w: 1.2, h: 0.08, fill: "#d7ccc8" },
+  tvscreen:  { m: "shared", g: "Signs and screens", name: "TV screen (on wall)", w: 1.4, h: 0.12, fill: "#263238", dark: 1, text: "TV" },
+  // Safety and services
+  cctv:      { m: "shared", g: "Safety and services", name: "CCTV camera", w: 0.35, h: 0.35 },
+  firstaid:  { m: "shared", g: "Safety and services", name: "First aid station", w: 0.6, h: 0.3 },
+  aed:       { m: "shared", g: "Safety and services", name: "Defibrillator (AED)", w: 0.4, h: 0.2, fill: "#c8e6c9", text: "AED" },
+  extinguisher:{ m: "shared", g: "Safety and services", name: "Fire extinguisher", w: 0.3, h: 0.3 },
+  hosereel:  { m: "shared", g: "Safety and services", name: "Fire hose reel", w: 0.5, h: 0.25, fill: "#ffcdd2", text: "Hose" },
+  exitsign:  { m: "shared", g: "Safety and services", name: "Fire exit sign", w: 0.4, h: 0.15, fill: "#2e7d32", dark: 1, text: "EXIT" },
+  heatpump:  { m: "shared", g: "Safety and services", name: "Heat pump (on wall)", w: 0.9, h: 0.3, text: "Heat pump" },
+  switchboard:{ m: "shared", g: "Safety and services", name: "Switchboard", w: 0.8, h: 0.25, fill: "#eceff1", text: "Switchboard" },
+  // Building
+  beam:      { m: "shared", g: "Building", name: "Portal frame (roof beam)", w: 9.93, h: 0.12 },
+  post:      { m: "shared", g: "Building", name: "Post / column", w: 0.3, h: 0.35 },
+  stairs:    { m: "shared", g: "Building", name: "Stairs", w: 1.0, h: 3.0, text: "Up" },
+  steps:     { m: "shared", g: "Building", name: "Steps", w: 1.2, h: 0.6 },
+  ramp:      { m: "shared", g: "Building", name: "Ramp (1 in 12)", w: 1.2, h: 3.6 },
+  // Outside
+  carpark:   { m: "shared", g: "Outside", name: "Car park space", w: 2.5, h: 5, text: "P" },
+  accpark:   { m: "shared", g: "Outside", name: "Accessible car park", w: 3.6, h: 5, as: "carpark", text: "P ♿" },
+  car:       { m: "shared", g: "Outside", name: "Car", w: 1.8, h: 4.6 },
+  bikerack:  { m: "shared", g: "Outside", name: "Bike rack (5 bikes)", w: 2.0, h: 0.6 },
+  bins:      { m: "shared", g: "Outside", name: "Rubbish and recycling bins", w: 1.6, h: 0.8, fill: "#eceff1", text: "Bins" },
+  tree:      { m: "shared", g: "Outside", name: "Tree", w: 2.5, h: 2.5 },
+  zone:      { g: "Area", name: "Area", w: 3, h: 3 }
+};
+const FLOORS = {
+  zJudo:   { g: "Club colour zones", club: 1, name: "Judo", fill: "rgba(21,101,192,.16)", sw: "#bbd3f0", stroke: "#1565c0" },
+  zTkd:    { g: "Club colour zones", club: 1, name: "Taekwondo", fill: "rgba(198,40,40,.14)", sw: "#f3c4c4", stroke: "#c62828" },
+  zMats:   { g: "Club colour zones", club: 1, name: "Judo + Taekwondo (shared mats)", fill: "rgba(123,31,162,.13)", sw: "#ddc3e8", stroke: "#7b1fa2" },
+  zLaundry:{ g: "Club colour zones", club: 1, name: "Laundromat (Wash and Whirl)", fill: "rgba(0,137,123,.16)", sw: "#b8e0dc", stroke: "#00897b" },
+  zShared: { g: "Club colour zones", club: 1, name: "Shared (everyone)", fill: "rgba(249,168,37,.2)", sw: "#fde3a8", stroke: "#e0a000" },
+  zService:{ g: "Club colour zones", club: 1, name: "Kitchen, toilets, bathroom", fill: "rgba(96,125,139,.16)", sw: "#cfd8dc", stroke: "#607d8b" },
+  zStore:  { g: "Club colour zones", club: 1, name: "Storage", fill: "rgba(141,110,99,.18)", sw: "#d7ccc8", stroke: "#8d6e63" },
+  zSafe:   { g: "Club colour zones", club: 1, name: "Safety area / keep clear", fill: "url(#redHatch)", sw: "#f8bbbb", stroke: "#c62828" },
+  paving: { g: "Floors and outside", name: "Concrete / paving", fill: "url(#paving)", stroke: "#a9a397", out: 1 },
+  lawn:   { g: "Floors and outside", name: "Lawn / grass", fill: "url(#lawn)", stroke: "#8fbf6f", out: 1 },
+  garden: { g: "Floors and outside", name: "Garden bed", fill: "url(#garden)", stroke: "#94b878", out: 1 },
+  gravel: { g: "Floors and outside", name: "Gravel / path", fill: "url(#gravel)", stroke: "#b6b2a8", out: 1 },
+  deck:   { g: "Floors and outside", name: "Deck", fill: "url(#deck)", stroke: "#a89470", out: 1 },
+  carpet: { g: "Floors and outside", name: "Carpet", fill: "url(#carpet)", stroke: "#c3c8de" },
+  tiles:  { g: "Floors and outside", name: "Tiles", fill: "url(#tiles)", stroke: "#b8c4ce" },
+  timber: { g: "Floors and outside", name: "Timber floor / stage", fill: "url(#timber)", stroke: "#cdb38c" },
+  plain:  { g: "Floors and outside", name: "Plain area (just to measure)", fill: "#f3f6fa", stroke: "#9aa8b8" }
+};
+const OPEN = {
+  door:   { g: "Doors", name: "Door (swing)", w: 0.8 },
+  exit:   { g: "Doors", name: "Fire exit door (push bar)", w: 0.9 },
+  double: { g: "Doors", name: "Double doors", w: 1.5 },
+  slider: { g: "Doors", name: "Sliding door", w: 1.8 },
+  auto:   { g: "Doors", name: "Automatic sliding door (shop)", w: 1.8 },
+  cavity: { g: "Doors", name: "Cavity slider (slides into wall)", w: 0.8 },
+  bifold: { g: "Doors", name: "Bifold doors", w: 2.4 },
+  garage: { g: "Doors", name: "Roller door", w: 2.5 },
+  gap:    { g: "Openings", name: "Open gap / archway (no door)", w: 0.9 },
+  window: { g: "Openings", name: "Window", w: 1.0 },
+  bigwin: { g: "Openings", name: "Big shop window", w: 2.4 },
+  hatch:  { g: "Openings", name: "Servery hatch", w: 1.2 }
+};
+
+/* ---------- The hall at 172 High Street, from the 1966 council plan (sheet 1) ----------
+   Feet changed to metres (1 ft = 0.3048 m). Building 55 × 60 ft = 16.8 × 18.3 m. North is up.
+   x runs west → east, y runs north → south. 0,0 is the outside north-west corner. */
+function defaultHouse() {
+  const E = 0.25, I = 0.1, K = {}, walls = [], openings = [], items = [], labels = [];
+  const w = (x1, y1, x2, y2, t, k) => { const o = { id: nid(), x1, y1, x2, y2, t }; walls.push(o); if (k) K[k] = o; };
+  const xW = 0.13, xE = 16.64, yN = 0.13, yS = 18.16;        // outside walls (10 inch block)
+  const xSt = 2.74, xDr = 7.11, xH = 10.06, xC = 12.04, xP = 13.38; // store, dressing room, hall east, corridor, porch
+  const yDr = 2.80, yStg = 3.91, ySup = 4.88, yKit = 7.42, yLM = 9.24, yTo = 11.02, yLib = 13.41;
+  // outside walls
+  w(xW, yN, xSt, yN, E, "nStore"); w(xSt, yN, xDr, yN, E); w(xDr, yN, xH, yN, E); w(xH, yN, xE, yN, E, "nSup");
+  w(xE, yN, xE, ySup, E, "eSup"); w(xE, ySup, xE, yKit, E, "eKit"); w(xE, yKit, xE, yLM, E, "eLad"); w(xE, yLM, xE, yTo, E, "eMen");
+  w(xE, yTo, xE, yLib, E, "ePorch"); w(xE, yLib, xE, yS, E, "eLib");
+  w(xE, yS, xH, yS, E, "sLib"); w(xH, yS, xW, yS, E, "sHall");
+  w(xW, yS, xW, yStg, E, "wHall"); w(xW, yStg, xW, yN, E);
+  // inside walls
+  w(xSt, yN, xSt, yStg, I, "stE"); w(xW, yStg, xSt, yStg, I, "stS");
+  w(xDr, yN, xDr, yDr, I); w(xDr, yDr, xH, yDr, I, "drS");
+  w(xH, yN, xH, yDr, I); w(xH, yDr, xH, ySup, I, "hSup"); w(xH, ySup, xH, yKit, I, "hKit"); w(xH, yKit, xH, yTo, I);
+  w(xH, yTo, xH, yLib, I, "hFoy"); w(xH, yLib, xH, yS, I);
+  w(xH, ySup, xE, ySup, I, "supS");
+  w(xH, yKit, xC, yKit, I, "kitS"); w(xC, yKit, xE, yKit, I);
+  w(xC, yKit, xC, yLM, I, "corL"); w(xC, yLM, xC, yTo, I, "corM"); w(xC, yLM, xE, yLM, I);
+  w(xC, yTo, xP, yTo, I); w(xP, yTo, xE, yTo, I);
+  w(xP, yTo, xP, yLib, I, "porW");
+  w(xH, yLib, xP, yLib, I, "libN"); w(xP, yLib, xE, yLib, I);
+
+  const o = (type, k, at, width, side, hinge) => openings.push({ id: nid(), type, wall: K[k].id, at, w: width, side: side || 1, hinge: hinge || 1 });
+  // doors
+  o("door", "nStore", 0.9, 0.9, -1); o("door", "stE", 2.6, 0.8, 1); o("door", "nSup", 0.9, 0.9, -1);
+  o("door", "drS", 0.6, 0.8, 1); o("double", "hSup", 1.15, 1.5, 1); o("door", "kitS", 0.99, 0.8, -1);
+  o("door", "corL", 0.6, 0.75, -1); o("door", "corM", 0.6, 0.75, -1);
+  o("double", "hFoy", 1.2, 1.5, 1); o("double", "porW", 1.2, 1.4, 1); o("double", "ePorch", 1.2, 1.5, -1);
+  o("door", "libN", 1.85, 0.8, 1);
+  // servery hatches
+  o("hatch", "hKit", 1.25, 1.2); o("hatch", "supS", 4.45, 1.5);
+  // windows
+  o("window", "sHall", 1.76, 1.8); o("window", "sHall", 4.96, 1.8); o("window", "sHall", 8.16, 1.8);
+  o("window", "sLib", 1.44, 1.5); o("window", "sLib", 4.64, 1.5);
+  o("window", "eSup", 2.4, 1.5); o("window", "eKit", 0.7, 0.9); o("window", "eKit", 1.8, 0.9);
+  o("window", "eLad", 0.9, 0.6); o("window", "eMen", 0.9, 0.6); o("window", "eLib", 2.3, 1.5);
+
+  const it = (kind, x, y, wd, ht, rot, text) => { const d = KINDS[kind] || {}; const v = { id: nid(), kind, x, y, w: wd || d.w, h: ht || d.h, rot: rot || 0, text: text === undefined ? (d.text || "") : text }; items.push(v); return v; };
+  const zn = (floor, x, y, wd, ht, text, area) => items.push({ id: nid(), kind: "zone", floor, x, y, w: wd, h: ht, rot: 0, text: text || "", area: area !== false });
+  zn("paving", 8.38, -0.76, 16.76, 1.52, "Verandah (concrete)", false);
+  zn("timber", 4.93, 2.08, 4.27, 3.66, "Stage (raised)");
+  zn("timber", 8.56, 3.36, 2.9, 1.0, "", false);
+  // portal frames every 12 ft (3.66 m), with posts in the walls
+  for (const [y, n] of [[3.91, 4], [7.57, 3], [11.23, 2], [14.88, 1]]) {
+    it("beam", 5.095, y, 9.93, 0.12, 0, ""); it("post", 0.13, y, 0.3, 0.35, 0, ""); it("post", 10.06, y, 0.3, 0.35, 0, "");
+  }
+  it("steps", 8.56, 3.55, 1.2, 0.6, 0, "");
+  // kitchen as it is now
+  it("bench", 16.21, 6.15, 2.4, 0.6, 90, ""); it("sink", 16.2, 6.4, 0.8, 0.5, 90, ""); it("bench", 14.4, 5.24, 3.0, 0.6, 0, ""); it("stove", 12.6, 7.07, 0.6, 0.6, 180, "");
+  // toilets as they are now
+  it("toilet", 16.16, 7.95, 0.4, 0.7, 90); it("toilet", 16.16, 8.75, 0.4, 0.7, 90); it("basin", 12.33, 8.4, 0.6, 0.45, 270);
+  it("toilet", 16.16, 9.75, 0.4, 0.7, 90); it("urinal", 16.33, 10.55, 0.4, 0.35, 90); it("basin", 12.33, 10.3, 0.6, 0.45, 270);
+  it("switchboard", 13.95, 13.2, 0.8, 0.25, 0, "Switch");
+
+  const L = (text, x, y, size, sub) => labels.push({ id: nid(), text, x, y, size: size || 0.3, sub: sub || "" });
+  L("Main hall", 5.1, 10.2, 0.45, "9.75 × 14.1 m · about 138 m²");
+  L("Stage", 4.93, 1.25, 0.3); L("Store", 1.43, 2.0, 0.2); L("Dressing room", 8.58, 1.4, 0.16);
+  L("Supper room", 13.35, 2.2, 0.3, "6.4 × 4.6 m"); L("Kitchen", 13.6, 6.25, 0.24);
+  L("Ladies", 13.6, 8.0, 0.18); L("Men's", 13.6, 9.95, 0.18); L("Coats", 11.05, 9.2, 0.13);
+  L("Foyer", 11.72, 12.0, 0.22); L("Porch", 15.0, 12.0, 0.18);
+  L("Library / lounge", 13.35, 15.6, 0.26, "6.4 × 4.6 m");
+  L("Portal frames (roof beams) every 3.66 m", 5.1, 17.55, 0.14);
+  L("N ↑", 17.7, -0.9, 0.3); L("High Street (to the south) ↓", 8.4, 19.4, 0.22);
+  return { name: "Martial Arts Center plan", walls, openings, items, labels, dims: [] };
+}
+
+/* ---------- Starter idea: shared mats in the hall, laundromat in the supper room ---------- */
+function ideaOne() {
+  const s = defaultHouse();
+  s.name = "Idea 1 - mats in hall, laundromat in supper room";
+  const it = (kind, x, y, rot, wd, ht, text) => { const d = KINDS[kind]; const v = { id: nid(), kind, x, y, w: wd || d.w, h: ht || d.h, rot: rot || 0, text: text === undefined ? (d.text || "") : text }; s.items.push(v); return v; };
+  const zn = (floor, x, y, wd, ht, text) => s.items.unshift({ id: nid(), kind: "zone", floor, x, y, w: wd, h: ht, rot: 0, text: text || "", area: true });
+  zn("zMats", 5.1, 11.0, 9.75, 14.06); zn("zLaundry", 13.35, 2.51, 6.39, 4.63);
+  zn("zService", 13.35, 6.15, 6.39, 2.44); zn("zService", 14.34, 9.22, 4.43, 3.5);
+  zn("zShared", 12.11, 12.22, 4.0, 2.29); zn("zShared", 13.35, 15.78, 6.39, 4.63, "Shared lounge / office");
+  zn("zStore", 1.43, 2.08, 2.43, 3.66);
+  it("matarea", 5.1, 12.7, 0, 8, 10, "Shared mats");
+  it("jseats", 2.6, 4.6); it("jseats", 7.0, 4.6); it("jkiosk", 9.65, 4.5, 270);
+  it("mattrolley", 1.35, 6.3, 90); it("gihooks", 0.4, 10.0, 90); it("padrack", 9.7, 6.6, 90);
+  it("kickbag", 9.65, 8.4); it("kickbag", 9.65, 9.2); it("scoreboard", 5.1, 18.0);
+  it("w13", 12.0, 0.66); it("w13", 12.8, 0.66); it("w13", 13.6, 0.66); it("w20", 14.6, 0.76); it("w30", 15.7, 0.84);
+  it("dstack", 16.0, 2.0, 90); it("dstack", 16.0, 2.9, 90); it("d25", 15.9, 3.95, 90);
+  it("fold", 12.6, 2.7); it("lkiosk", 10.4, 1.5, 90); it("changem", 10.45, 2.2, 90); it("lseats", 12.4, 3.75);
+  it("cctv", 16.35, 0.45); it("cctv", 0.45, 17.8); it("extinguisher", 10.35, 0.5); it("extinguisher", 0.4, 4.3);
+  it("exitsign", 5.1, 17.85); it("wallsign", 5.1, 18.45, 0, 4, 0.12, "JUDO · TAEKWONDO · LAUNDROMAT"); it("aframe", 12.3, 19.0);
+  return s;
+}
+
+/* ---------- state, undo and saving ---------- */
+let state, sel = null, mode = "select", placeKind = null;
+let showDims = true, joinCorners = true, showOrig = false;
+const ORIG = defaultHouse();
+let undoStack = [], redoStack = [], pre = null;
+let drawStart = null, cursor = null, drag = null;
+let view = { x: -200, y: -200, w: 2000, h: 1500 };
+
+function tidy(s) { return { name: s.name || "Martial Arts Center plan", walls: s.walls || [], openings: s.openings || [], items: s.items || [], labels: s.labels || [], dims: s.dims || [] }; }
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.walls)) return tidy(s); } catch (e) {}
+  return defaultHouse();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+function beginEdit() { if (pre === null) pre = JSON.stringify(state); }
+function endEdit() {
+  if (pre === null) return;
+  const now = JSON.stringify(state);
+  if (now !== pre) { undoStack.push(pre); if (undoStack.length > 300) undoStack.shift(); redoStack = []; save(); }
+  pre = null;
+}
+function change(fn) { beginEdit(); fn(); endEdit(); render(); panel(); }
+function undo() { endEdit(); if (!undoStack.length) return; redoStack.push(JSON.stringify(state)); state = JSON.parse(undoStack.pop()); save(); render(); panel(); }
+function redo() { endEdit(); if (!redoStack.length) return; undoStack.push(JSON.stringify(state)); state = JSON.parse(redoStack.pop()); save(); render(); panel(); }
+
+/* ---------- geometry helpers ---------- */
+const byId = (arr, id) => arr.find(o => o.id === id);
+const getEnd = (w, e) => e === "1" ? { x: w.x1, y: w.y1 } : { x: w.x2, y: w.y2 };
+const setEnd = (w, e, p) => { if (e === "1") { w.x1 = r2(p.x); w.y1 = r2(p.y); } else { w.x2 = r2(p.x); w.y2 = r2(p.y); } };
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const wlen = w => Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
+function segInfo(w, p) {
+  const dx = w.x2 - w.x1, dy = w.y2 - w.y1, L2 = dx * dx + dy * dy || 1e-9;
+  const s = clamp(((p.x - w.x1) * dx + (p.y - w.y1) * dy) / L2, 0, 1);
+  const q = { x: w.x1 + s * dx, y: w.y1 + s * dy };
+  return { s, d: dist(p, q) };
+}
+function coincident(p, skip) {
+  const out = [];
+  for (const w of state.walls) for (const e of ["1", "2"]) {
+    if (skip && skip.has(w.id + e)) continue;
+    if (dist(getEnd(w, e), p) < 0.03) out.push([w, e]);
+  }
+  return out;
+}
+function addUnique(list, seen, items) { for (const [w, e] of items) { const k = w.id + e; if (!seen.has(k)) { seen.add(k); list.push([w, e]); } } }
+function wallGroup(w, free) {
+  const list = [], seen = new Set();
+  if (free || !joinCorners) { addUnique(list, seen, [[w, "1"], [w, "2"]]); return list; }
+  // walls that carry on in a straight line from this one move with it
+  const chain = [w], dir = x => { const L = wlen(x) || 1; return { x: (x.x2 - x.x1) / L, y: (x.y2 - x.y1) / L }; };
+  for (let i = 0; i < chain.length; i++) {
+    const c = chain[i];
+    for (const e of ["1", "2"]) for (const [o] of coincident(getEnd(c, e))) {
+      if (chain.includes(o)) continue;
+      const a = dir(c), b = dir(o);
+      if (Math.abs(a.x * b.y - a.y * b.x) < 0.02) chain.push(o);
+    }
+  }
+  for (const c of chain) {
+    addUnique(list, seen, [[c, "1"], [c, "2"]]);
+    addUnique(list, seen, coincident(getEnd(c, "1")));
+    addUnique(list, seen, coincident(getEnd(c, "2")));
+    for (const o of state.walls) if (!chain.includes(o)) for (const e of ["1", "2"]) {
+      if (segInfo(c, getEnd(o, e)).d < 0.06) addUnique(list, seen, [[o, e]]);
+    }
+  }
+  return list;
+}
+function endGroup(w, e, free) {
+  if (free || !joinCorners) return [[w, e]];
+  const list = [], seen = new Set();
+  addUnique(list, seen, [[w, e]]);
+  addUnique(list, seen, coincident(getEnd(w, e)));
+  return list;
+}
+function openingGeom(o) {
+  const w = byId(state.walls, o.wall); if (!w) return null;
+  const L = wlen(w); if (L < 0.01) return null;
+  const ux = (w.x2 - w.x1) / L, uy = (w.y2 - w.y1) / L;
+  const width = Math.min(o.w, L);
+  const at = L <= width ? L / 2 : clamp(o.at, width / 2, L - width / 2);
+  return { w, L, ux, uy, at, width, cx: w.x1 + ux * at, cy: w.y1 + uy * at, ang: Math.atan2(uy, ux) * 180 / Math.PI };
+}
+function nearestWall(p, max) {
+  let best = null, bd = max;
+  for (const w of state.walls) { const i = segInfo(w, p); if (i.d < bd) { bd = i.d; best = { w, s: i.s }; } }
+  return best;
+}
+function setWallLength(w, L) {
+  const len = wlen(w); if (len < 0.01 || !(L > 0.05)) return;
+  const ux = (w.x2 - w.x1) / len, uy = (w.y2 - w.y1) / len;
+  const np = { x: w.x1 + ux * L, y: w.y1 + uy * L };
+  for (const [ow, oe] of endGroup(w, "2", false)) setEnd(ow, oe, np);
+}
+function ptr(e) {
+  const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+  const q = p.matrixTransform(svg.getScreenCTM().inverse());
+  return { x: q.x / S, y: q.y / S };
+}
+function snapPoint(p, from, skip) {
+  // 1. stick to a nearby wall end
+  let best = null, bd = 0.25;
+  for (const w of state.walls) for (const e of ["1", "2"]) {
+    if (skip && skip.has(w.id + e)) continue;
+    const q = getEnd(w, e), d = dist(q, p); if (d < bd) { bd = d; best = q; }
+  }
+  if (best) return { x: best.x, y: best.y, stuck: true };
+  // 2. grid of 10 cm, then line up straight with the start point
+  const q = { x: SN(p.x, 0.1), y: SN(p.y, 0.1) };
+  if (from && snapOn) { if (Math.abs(q.x - from.x) < 0.2) q.x = from.x; if (Math.abs(q.y - from.y) < 0.2) q.y = from.y; }
+  return q;
+}
+
+/* ---------- drawing ---------- */
+const N = v => Math.round(v * S * 10) / 10;   // metres -> drawing units
+function itemBody(it) {
+  const W = it.w * S, H = it.h * S, x = -W / 2, y = -H / 2, m = Math.min(W, H);
+  const st = 'fill="#fff" stroke="#333" stroke-width="1.5"';
+  const box = (f) => `<rect x="${x}" y="${y}" width="${W}" height="${H}" ${f || st}/>`;
+  const kd = KINDS[it.kind] || {};
+  switch (kd.as || it.kind) {
+    case "tatami": return `<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="#c9e4b8" stroke="#4c8a3a" stroke-width="2"/><rect x="${x + 4}" y="${y + 4}" width="${Math.max(W - 8, 1)}" height="${Math.max(H - 8, 1)}" fill="none" stroke="#7fb069" stroke-width="1"/>`;
+    case "matarea": {
+      let d = ""; const cols = Math.floor(it.w + 1e-6);
+      for (let c = 1; c < cols; c++) d += `M${x + c * 100} ${y}V${-y}`;
+      for (let c = 0; c < cols; c++) for (let r = (c % 2 ? 1 : 2); r < it.h - 1e-6; r += 2) d += `M${x + c * 100} ${y + r * 100}h100`;
+      return `<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="#c9e4b8" stroke="#2f6b25" stroke-width="3"/><path d="${d}" stroke="#7fb069" stroke-width="1.2"/>`;
+    }
+    case "puzzle": return `<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="#ef9a9a" stroke="#b71c1c" stroke-width="1.5"/>`;
+    case "tkdarea": {
+      const cols = Math.floor(it.w + 1e-6), rows = Math.floor(it.h + 1e-6); let s = `<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="#90caf9" stroke="#0d47a1" stroke-width="3"/>`;
+      if (cols * rows <= 900) for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) if ((c + r) % 2) s += `<rect x="${x + c * 100}" y="${y + r * 100}" width="100" height="100" fill="#ef9a9a"/>`;
+      return s;
+    }
+    case "ring": {
+      const R = Math.min(W, H) * 0.4, a = R * Math.tan(Math.PI / 8); let p = "";
+      [[a, -R], [R, -a], [R, a], [a, R], [-a, R], [-R, a], [-R, -a], [-a, -R]].forEach(([px, py], i) => p += `${i ? "L" : "M"}${px} ${py}`);
+      return `<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="#bbdefb" stroke="#0d47a1" stroke-width="2"/><path d="${p}Z" fill="#ffe0b2" stroke="#c62828" stroke-width="3"/>`;
+    }
+    case "safety": { const b = Math.min(100, W / 3, H / 3); return `<path d="M${x} ${y}h${W}v${H}h${-W}ZM${x + b} ${y + b}v${H - 2 * b}h${W - 2 * b}v${-(H - 2 * b)}Z" fill="url(#redHatch)" fill-rule="evenodd" stroke="#c62828" stroke-width="2"/>`; }
+    case "seats": { const n = Math.max(1, Math.round(W / 50)), cw = W / n; let s = ""; for (let i = 0; i < n; i++) s += `<rect x="${x + i * cw + 3}" y="${y + 3}" width="${cw - 6}" height="${H - 6}" rx="5" fill="#fff" stroke="#333" stroke-width="1.3"/><path d="M${x + i * cw + 3} ${y + 9}h${cw - 6}" stroke="#333"/>`; return s; }
+    case "kiosk": return box('fill="#eceff1" stroke="#333" stroke-width="1.5"') + `<rect x="${x + W * 0.15}" y="${y + H * 0.15}" width="${W * 0.7}" height="${H * 0.35}" fill="#4fc3f7" stroke="#333"/>`;
+    case "bag": return `<circle r="${m / 2}" fill="#ef9a9a" stroke="#333" stroke-width="1.5"/><circle r="${m / 5}" fill="none" stroke="#333"/>`;
+    case "mirror": return box('fill="#b3e5fc" stroke="#0277bd" stroke-width="1.5"');
+    case "hooks": { let s = `<path d="M${x} 0H${-x}" stroke="#555" stroke-width="3"/>`; for (let i = x + 15; i < -x; i += 30) s += `<circle cx="${i}" cy="0" r="4" fill="#fff" stroke="#555"/>`; return s; }
+    case "trolley": return `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="6" fill="#e8eef5" stroke="#333" stroke-width="1.5"/>` + [[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([a, b]) => `<circle cx="${a * (W / 2 - 7)}" cy="${b * (H / 2 - 7)}" r="4" fill="#333"/>`).join("");
+    case "dryer": return box('fill="#f5f5f5" stroke="#333" stroke-width="1.5"') + `<circle r="${m * 0.34}" fill="none" stroke="#333" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+    case "round": return `<ellipse rx="${W / 2}" ry="${H / 2}" ${st}/>`;
+    case "lockers": { let d = ""; for (let i = x + 30; i < -x - 5; i += 30) d += `M${i} ${y}V${-y}`; return box() + `<path d="${d}" stroke="#777"/>`; }
+    case "acctoilet": return box('fill="#fafafa" stroke="#333" stroke-width="2"') + `<circle r="${Math.min(75, m / 2 - 4)}" fill="none" stroke="#1565c0" stroke-dasharray="6 4"/><rect x="${x + 4}" y="${y + 20}" width="40" height="70" rx="12" ${st}/><rect x="${-x - 64}" y="${y + 4}" width="60" height="45" ${st}/><text x="0" y="6" font-size="${Math.min(28, m / 6)}" text-anchor="middle" fill="#1565c0">♿</text>`;
+    case "urinal": return `<path d="M${x} ${y}H${-x}V${y + H * 0.4}Q0 ${-y + H * 0.2} ${x} ${y + H * 0.4}Z" ${st}/>`;
+    case "aframe": return box() + `<path d="M${x} 0H${-x}" stroke="#333" stroke-width="2"/>`;
+    case "cctv": return `<path d="M0 0L${-x} ${y}L${-x} ${-y}Z" fill="#bbdefb" fill-opacity=".7" stroke="#1565c0"/><circle r="${m / 4}" fill="#333"/>`;
+    case "extinguisher": return `<circle r="${m / 2}" fill="#e53935" stroke="#7f0000" stroke-width="1.5"/>`;
+    case "firstaid": return box() + `<path d="M0 ${-H * 0.35}V${H * 0.35}M${-H * 0.35} 0H${H * 0.35}" stroke="#2e7d32" stroke-width="${Math.max(3, H * 0.15)}"/>`;
+    case "beam": return `<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="none" stroke="#8d6e63" stroke-width="2" stroke-dasharray="14 6"/>`;
+    case "ramp": return box() + `<path d="M0 ${-y - 12}V${y + 14}M-10 ${y + 30}L0 ${y + 12}L10 ${y + 30}" fill="none" stroke="#1565c0" stroke-width="2"/>`;
+    case "carpark": return `<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="#eceae6" stroke="#fff" stroke-width="1"/><path d="M${x} ${y}V${-y}M${-x} ${y}V${-y}" stroke="#555" stroke-width="3"/>`;
+    case "bikerack": { let s = box('fill="none" stroke="#999" stroke-dasharray="4 3"'); const n = 5; for (let i = 0; i < n; i++) s += `<path d="M${x + (i + 0.5) * W / n} ${y + 4}V${-y - 4}" stroke="#333" stroke-width="3"/>`; return s; }
+    case "bath": return `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="6" ${st}/><rect x="${x + 7}" y="${y + 7}" width="${Math.max(W - 14, 1)}" height="${Math.max(H - 14, 1)}" rx="${m / 3}" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="${x + W - 22}" cy="0" r="3.5" fill="none" stroke="#333"/>`;
+    case "shower": return box() + `<path d="M${x} ${y}L${-x} ${-y}M${-x} ${y}L${x} ${-y}" stroke="#999" stroke-width="1"/><circle r="4" fill="#fff" stroke="#333"/>`;
+    case "toilet": { const th = H * 0.28; return `<rect x="${x}" y="${y}" width="${W}" height="${th}" rx="3" ${st}/><ellipse cx="0" cy="${y + th + (H - th) / 2}" rx="${W * 0.42}" ry="${(H - th) / 2}" ${st}/>`; }
+    case "basin": return box() + `<ellipse rx="${W * 0.33}" ry="${H * 0.3}" fill="none" stroke="#333" stroke-width="1.2"/>`;
+    case "bench": return box('fill="#ececec" stroke="#333" stroke-width="1.5"');
+    case "sink": { const bw = (W - 18) / 2; return box('fill="#ececec" stroke="#333" stroke-width="1.5"') + `<rect x="${x + 6}" y="${y + 6}" width="${bw}" height="${H - 12}" rx="5" fill="#fff" stroke="#333"/><rect x="${x + 12 + bw}" y="${y + 6}" width="${bw}" height="${H - 12}" rx="5" fill="#fff" stroke="#333"/>`; }
+    case "stove": { const r = m / 6; return box() + [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => `<circle cx="${a * W / 4}" cy="${b * H / 4}" r="${r}" fill="none" stroke="#333"/>`).join(""); }
+    case "fridge": return box() + `<path d="M${x} ${y + H * 0.18}H${-x}" stroke="#999"/>`;
+    case "fireplace": return box('fill="#e4dcd2" stroke="#333" stroke-width="1.5"') + `<rect x="${x + W * 0.2}" y="${y + H * 0.15}" width="${W * 0.6}" height="${H * 0.45}" fill="url(#hatch)" stroke="#333"/>`;
+    case "washer": return box() + `<circle r="${m * 0.34}" fill="none" stroke="#333" stroke-width="1.2"/>`;
+    case "tub": return box() + `<rect x="${x + 6}" y="${y + 6}" width="${W - 12}" height="${H - 12}" rx="6" fill="none" stroke="#333"/>`;
+    case "bed": return box() + `<rect x="${x + 8}" y="${y + 6}" width="${W / 2 - 12}" height="${H * 0.12}" rx="5" fill="#fff" stroke="#333"/><rect x="${4}" y="${y + 6}" width="${W / 2 - 12}" height="${H * 0.12}" rx="5" fill="#fff" stroke="#333"/><path d="M${x} ${y + H * 0.28}H${-x}" stroke="#333"/>`;
+    case "sofa": return `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="8" ${st}/><rect x="${x}" y="${y}" width="${W}" height="${H * 0.25}" rx="6" fill="#f2f2f2" stroke="#333"/><rect x="${x}" y="${y}" width="${H * 0.22}" height="${H}" rx="6" fill="#f2f2f2" stroke="#333"/><rect x="${-x - H * 0.22}" y="${y}" width="${H * 0.22}" height="${H}" rx="6" fill="#f2f2f2" stroke="#333"/>`;
+    case "table": return `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="8" ${st}/>`;
+    case "wardrobe": return box() + `<path d="M${x} ${y}L${-x} ${-y}" stroke="#bbb"/>`;
+    case "zone": { const f = FLOORS[it.floor] || FLOORS.deck; return `<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="${f.fill}" stroke="${f.stroke}" stroke-width="1.5" ${f.out ? 'stroke-dasharray="8 5"' : ""}/>`; }
+    case "vanity2": return box() + `<ellipse cx="${-W / 4}" rx="${W * 0.16}" ry="${H * 0.3}" fill="none" stroke="#333"/><ellipse cx="${W / 4}" rx="${W * 0.16}" ry="${H * 0.3}" fill="none" stroke="#333"/>`;
+    case "towel": return box('fill="#ddd" stroke="#333" stroke-width="1.5"');
+    case "island": case "tv": case "piano": return box('fill="#ececec" stroke="#333" stroke-width="1.5"');
+    case "dishwasher": case "dryer": case "bedside": case "coffee": return box();
+    case "pantry": return box() + `<path d="M${x} ${y}L${-x} ${-y}M${-x} ${y}L${x} ${-y}" stroke="#ccc"/>`;
+    case "cylinder": case "roundtable": case "tank": return `<ellipse rx="${W / 2}" ry="${H / 2}" ${st}/>` + (it.kind === "tank" ? `<ellipse rx="${W / 2 - 8}" ry="${H / 2 - 8}" fill="none" stroke="#999"/>` : "");
+    case "corner": { const d = Math.min(W, H) * 0.38; return `<path d="M${x} ${y}H${-x}V${y + d}H${x + d}V${-y}H${x}Z" ${st}/><path d="M${x} ${y}H${-x}V${y + d * 0.3}H${x + d * 0.3}V${-y}H${x}Z" fill="#f2f2f2" stroke="#333"/>`; }
+    case "armchair": return `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="8" ${st}/><rect x="${x}" y="${y}" width="${W}" height="${H * 0.25}" rx="6" fill="#f2f2f2" stroke="#333"/><rect x="${x}" y="${y}" width="${W * 0.18}" height="${H}" rx="6" fill="#f2f2f2" stroke="#333"/><rect x="${-x - W * 0.18}" y="${y}" width="${W * 0.18}" height="${H}" rx="6" fill="#f2f2f2" stroke="#333"/>`;
+    case "shelf": return box() + `<path d="M${x} 0H${-x}" stroke="#999"/>`;
+    case "heatpump": return box('fill="#f6f6f6" stroke="#333" stroke-width="1.5"') + `<path d="M${x + 6} ${H / 4}H${-x - 6}" stroke="#999"/>`;
+    case "bedS": case "bunk": case "cot": return box() + `<rect x="${x + 8}" y="${y + 6}" width="${W - 16}" height="${H * 0.12}" rx="5" fill="#fff" stroke="#333"/><path d="M${x} ${y + H * 0.28}H${-x}" stroke="#333"/>`;
+    case "bedD": case "bedK": return itemBody({ ...it, kind: "bed" });
+    case "desk": return box() + `<circle cx="0" cy="${-y + 22}" r="${Math.min(20, W / 4)}" fill="#fff" stroke="#333"/>`;
+    case "stairs": case "steps": { let d = ""; const step = 28; for (let yy = y + step; yy < -y - 1; yy += step) d += `M${x} ${yy}H${-x}`; return box() + `<path d="${d}" stroke="#333" stroke-width="1"/>` + (it.kind === "stairs" ? `<path d="M0 ${-y - 10}V${y + 14}M-8 ${y + 26}L0 ${y + 12}L8 ${y + 26}" fill="none" stroke="#1565c0" stroke-width="1.5"/>` : ""); }
+    case "post": return box('fill="#333" stroke="#333"');
+    case "bbq": return box('fill="#555" stroke="#222" stroke-width="1.5"') + `<rect x="${x + 6}" y="${y + 6}" width="${W - 12}" height="${H - 12}" fill="none" stroke="#999"/>`;
+    case "outtable": return `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="8" fill="#fff" stroke="#333" stroke-width="1.5"/><path d="M${x} 0H${-x}" stroke="#ddd"/>`;
+    case "spa": return `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="24" fill="#d8ecf7" stroke="#336" stroke-width="1.5"/><rect x="${x + 14}" y="${y + 14}" width="${W - 28}" height="${H - 28}" rx="18" fill="#bfe0f2" stroke="#6a8db0"/>`;
+    case "line": return `<path d="M${x} ${y}L${-x} ${-y}M${-x} ${y}L${x} ${-y}" stroke="#777" stroke-width="1.5"/><rect x="${x}" y="${y}" width="${W}" height="${H}" fill="none" stroke="#999" stroke-dasharray="5 4"/><circle r="5" fill="#777"/>`;
+    case "car": return `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="${W * 0.25}" fill="#eef1f4" stroke="#333" stroke-width="1.5"/><path d="M${x + 10} ${y + H * 0.28}Q0 ${y + H * 0.22} ${-x - 10} ${y + H * 0.28}M${x + 12} ${y + H * 0.72}Q0 ${y + H * 0.78} ${-x - 12} ${y + H * 0.72}" fill="none" stroke="#333"/>`;
+    case "shed": return box('fill="#f1ece3" stroke="#333" stroke-width="2"');
+    case "tree": return `<ellipse rx="${W / 2}" ry="${H / 2}" fill="#cfe5bf" fill-opacity=".85" stroke="#6f9b52" stroke-width="1.5" stroke-dasharray="10 4"/><circle r="6" fill="#8a6a45"/>`;
+    default: return box(kd.fill ? `fill="${kd.fill}" stroke="#333" stroke-width="1.5"` : undefined);
+  }
+}
+function itemSVG(it, isSel) {
+  const H = handleR();
+  let s = `<g data-k="item" data-id="${it.id}" transform="translate(${N(it.x)} ${N(it.y)}) rotate(${it.rot || 0})" style="cursor:move">${itemBody(it)}`;
+  if (isSel) {
+    const W = it.w * S, Hh = it.h * S;
+    s += `<rect x="${-W / 2 - 4}" y="${-Hh / 2 - 4}" width="${W + 8}" height="${Hh + 8}" fill="none" stroke="#1565c0" stroke-width="2" stroke-dasharray="6 4"/>`;
+    s += `<rect data-k="resize" data-id="${it.id}" x="${W / 2 - H}" y="${Hh / 2 - H}" width="${H * 2}" height="${H * 2}" fill="#1565c0" stroke="#fff" stroke-width="2" style="cursor:nwse-resize"/>`;
+  }
+  s += "</g>";
+  const lines = [], kd = KINDS[it.kind] || {}, fl = it.kind === "zone" ? FLOORS[it.floor] || {} : {}, m2 = (it.w * it.h).toFixed(1) + " m²";
+  if (it.text) lines.push(it.text); else if (fl.club) lines.push(fl.name);
+  if (it.kind === "zone" && it.area !== false) lines.push(m2);
+  if (it.kind === "matarea") { const c = matCount(it); lines.push(`${c.full} tatami (1 × 2 m)` + (c.half ? ` + ${c.half} half mats` : "")); lines.push(m2); }
+  if (it.kind === "tkdarea") { lines.push(`${Math.floor(it.w + 1e-6) * Math.floor(it.h + 1e-6)} puzzle mats (1 × 1 m)`); lines.push(m2); }
+  if (it.kind === "ring") lines.push("Ring " + (Math.min(it.w, it.h) * 0.8).toFixed(1) + " m across");
+  if (it.kind === "safety") lines.push("Safety border · keep clear");
+  if (lines.length) {
+    const big = it.kind === "zone" || /^(matarea|tkdarea|ring|safety)$/.test(it.kind);
+    const fs = big ? 22 : Math.min(18, Math.min(it.w, it.h) * S * 0.32), y0 = it.kind === "safety" ? N(it.y) - it.h * S / 2 + 60 : fl.club && !it.rot ? N(it.y) + it.h * S / 2 - 18 - lines.length * fs * 1.2 : N(it.y) - (lines.length - 1) * fs * 0.6;
+    s += `<text x="${N(it.x)}" y="${y0}" font-size="${fs}" text-anchor="middle" dominant-baseline="central" fill="${kd.dark ? "#fff" : "#333"}" ${big ? 'font-weight="600"' : ""} pointer-events="none">` +
+      lines.map((l, i) => `<tspan x="${N(it.x)}" dy="${i ? fs * 1.2 : 0}">${esc(l)}</tspan>`).join("") + `</text>`;
+  }
+  return s;
+}
+function matCount(it) { const cols = Math.floor(it.w + 1e-6), rows = Math.floor(it.h / 2 + 1e-6), left = it.h - rows * 2; return { full: cols * rows, half: left >= 1 - 1e-6 ? cols : 0 }; }
+function legend() {
+  const tot = {}; let all = 0;
+  for (const it of state.items) if (it.kind === "zone" && (FLOORS[it.floor] || {}).club) { tot[it.floor] = (tot[it.floor] || 0) + it.w * it.h; all += it.w * it.h; }
+  const ks = Object.keys(FLOORS).filter(k => tot[k]);
+  $("#legend").innerHTML = ks.length ? `<b>Colour zones</b>` + ks.map(k => `<div><i style="background:${FLOORS[k].sw};border-color:${FLOORS[k].stroke}"></i>${esc(FLOORS[k].name)}<span>${tot[k].toFixed(1)} m²</span></div>`).join("") + `<div class="tot">All zones<span>${all.toFixed(1)} m²</span></div>` : "";
+}
+function handleR() { return Math.max(6, view.w / 130); }
+function contentBox() {
+  let a = { x1: Infinity, y1: Infinity, x2: -Infinity, y2: -Infinity };
+  const add = (x, y) => { a.x1 = Math.min(a.x1, x); a.y1 = Math.min(a.y1, y); a.x2 = Math.max(a.x2, x); a.y2 = Math.max(a.y2, y); };
+  for (const w of state.walls) { add(w.x1, w.y1); add(w.x2, w.y2); }
+  for (const it of state.items) { const r = Math.hypot(it.w, it.h) / 2; add(it.x - r * 0.75, it.y - r * 0.75); add(it.x + r * 0.75, it.y + r * 0.75); }
+  for (const l of state.labels) add(l.x, l.y);
+  for (const d of state.dims || []) { add(d.x1, d.y1); add(d.x2, d.y2); }
+  if (!isFinite(a.x1)) a = { x1: 0, y1: 0, x2: 10, y2: 8 };
+  return a;
+}
+
+function openingBody(o, t, W, col, on) {
+  const hw = W / 2, sd = o.side || 1, hg = o.hinge || 1, y0 = sd * t / 2, thin = on ? col : "#888";
+  const jambs = `<path d="M${-hw} ${-t / 2}V${t / 2}M${hw} ${-t / 2}V${t / 2}" stroke="${col}" stroke-width="1.5"/>`;
+  const leaf = (hx, ox) => {
+    const L = Math.abs(ox - hx), sweep = (-(sd * L) * (ox - hx)) > 0 ? 1 : 0;
+    return `<path d="M${hx} ${y0}V${y0 + sd * L}" stroke="${col}" stroke-width="2.5"/>` +
+      `<path d="M${hx} ${y0 + sd * L}A${L} ${L} 0 0 ${sweep} ${ox} ${y0}" fill="none" stroke="${thin}" stroke-width="1" stroke-dasharray="4 3"/>` +
+      `<path d="M${hx} ${y0}L${hx} ${y0 + sd * L}A${L} ${L} 0 0 ${sweep} ${ox} ${y0}Z" fill="transparent"/>`;
+  };
+  switch (o.type) {
+    case "window": case "bigwin":
+      return `<rect x="${-hw}" y="${-t / 2}" width="${W}" height="${t}" fill="#fff" stroke="${col}" stroke-width="1.5"/><path d="M${-hw} 0H${hw}M${-hw} ${-t / 6}H${hw}M${-hw} ${t / 6}H${hw}" stroke="${on ? col : "#4e8fd0"}" stroke-width="1"/>`;
+    case "gap":
+      return jambs + `<path d="M${-hw} ${-t / 2}H${hw}M${-hw} ${t / 2}H${hw}" stroke="${thin}" stroke-width="1" stroke-dasharray="3 4"/>`;
+    case "double":
+      return jambs + leaf(-hw, 0) + leaf(hw, 0);
+    case "hatch":
+      return `<rect x="${-hw}" y="${-t / 2}" width="${W}" height="${t}" fill="#fff3e0" stroke="${col}" stroke-width="1.5"/><path d="M${-hw} 0H${hw}" stroke="${on ? col : "#e08a00"}" stroke-width="2" stroke-dasharray="6 4"/>`;
+    case "auto":
+      return jambs + `<rect x="${-hw}" y="-1.5" width="${hw}" height="3" fill="${col}"/><rect x="0" y="-1.5" width="${hw}" height="3" fill="${col}"/><path d="M${-hw * 0.5} ${y0 + sd * 14}H${-hw * 0.9}M${hw * 0.5} ${y0 + sd * 14}H${hw * 0.9}" stroke="${thin}" stroke-width="1.2"/>`;
+    case "exit":
+      return jambs + (hg > 0 ? leaf(-hw, hw) : leaf(hw, -hw)) + `<rect x="${-14}" y="${-t / 2 - 18 * sd - 6}" width="28" height="12" fill="#2e7d32"/>`;
+    case "slider": {
+      const ov = W * 0.04, dir = hg > 0 ? 1 : -1, ay = y0 + sd * 14;
+      return jambs + `<rect x="${-hw}" y="${-t / 4 - 1.5}" width="${hw + ov}" height="3" fill="${col}"/><rect x="${-ov}" y="${t / 4 - 1.5}" width="${hw + ov}" height="3" fill="${col}"/>` +
+        `<path d="M${-dir * W * 0.2} ${ay}H${dir * W * 0.2}M${dir * W * 0.2 - dir * 8} ${ay - 5}L${dir * W * 0.2} ${ay}L${dir * W * 0.2 - dir * 8} ${ay + 5}" fill="none" stroke="${thin}" stroke-width="1.2"/>`;
+    }
+    case "cavity": {
+      const dir = hg > 0 ? 1 : -1, px = dir > 0 ? hw : -hw - W;
+      return jambs + `<rect x="${px}" y="${-t * 0.3}" width="${W}" height="${t * 0.6}" fill="#fff" stroke="${thin}" stroke-dasharray="4 3"/>` +
+        `<path d="M${dir * (hw - W * 0.2)} 0H${dir * (hw + W * 0.8)}" stroke="${col}" stroke-width="3"/>`;
+    }
+    case "bifold": {
+      const d = sd * Math.min(W * 0.16, 30); let pts = "";
+      for (let i = 0; i <= 4; i++) pts += `${i ? "L" : "M"}${-hw + i * W / 4} ${y0 + (i % 2 ? d : 0)}`;
+      return jambs + `<path d="${pts}" fill="none" stroke="${col}" stroke-width="2.2"/>`;
+    }
+    case "garage": {
+      const d = sd * Math.min(W * 0.25, 60);
+      return jambs + `<path d="M${-hw} 0H${hw}" stroke="${col}" stroke-width="3"/><rect x="${-hw}" y="${Math.min(y0, y0 + d)}" width="${W}" height="${Math.abs(d)}" fill="none" stroke="${thin}" stroke-dasharray="6 4"/>`;
+    }
+    default: return jambs + (hg > 0 ? leaf(-hw, hw) : leaf(hw, -hw));
+  }
+}
+function render() {
+  const out = [], S2 = sel || {};
+  // outdoor areas first, under the walls
+  for (const it of state.items) if (it.kind === "zone") out.push(itemSVG(it, S2.type === "item" && S2.id === it.id));
+  legend();
+  // the hall as drawn in 1966, in faint orange, to compare against
+  if (showOrig) for (const w of ORIG.walls) out.push(`<line x1="${N(w.x1)}" y1="${N(w.y1)}" x2="${N(w.x2)}" y2="${N(w.y2)}" stroke="#ff8a1f" stroke-opacity=".45" stroke-width="${w.t * S + 6}" stroke-linecap="square" pointer-events="none"/>`);
+  // walls
+  for (const w of state.walls) {
+    const on = S2.type === "wall" && S2.id === w.id;
+    out.push(`<line x1="${N(w.x1)}" y1="${N(w.y1)}" x2="${N(w.x2)}" y2="${N(w.y2)}" stroke="${on ? "#1565c0" : "#1b1b1b"}" stroke-width="${w.t * S}" stroke-linecap="square"/>`);
+  }
+  // doors and windows
+  for (const o of state.openings) {
+    const g = openingGeom(o); if (!g) continue;
+    const on = S2.type === "opening" && S2.id === o.id, col = on ? "#1565c0" : "#1b1b1b";
+    const t = g.w.t * S, W = g.width * S, hw = W / 2;
+    let s = `<g data-k="opening" data-id="${o.id}" transform="translate(${N(g.cx)} ${N(g.cy)}) rotate(${g.ang})" style="cursor:move">`;
+    s += `<rect x="${-hw}" y="${-t / 2 - 1}" width="${W}" height="${t + 2}" fill="#fff"/>`;
+    s += openingBody(o, t, W, col, on);
+    s += `<rect x="${-hw}" y="${-t / 2 - 4}" width="${W}" height="${t + 8}" fill="transparent"/></g>`;
+    out.push(s);
+  }
+  // fixtures
+  for (const it of state.items) if (it.kind !== "zone") out.push(itemSVG(it, S2.type === "item" && S2.id === it.id));
+  // invisible fat lines to make walls easy to grab (above fixtures so walls under a bench can still be grabbed at their edge)
+  for (const w of state.walls) out.push(`<line class="noprint" data-k="wall" data-id="${w.id}" x1="${N(w.x1)}" y1="${N(w.y1)}" x2="${N(w.x2)}" y2="${N(w.y2)}" stroke="transparent" stroke-width="${Math.max(w.t * S, 14)}" style="cursor:move"/>`);
+  // re-draw openings' hit area above wall hit lines
+  for (const o of state.openings) {
+    const g = openingGeom(o); if (!g) continue;
+    out.push(`<rect class="noprint" data-k="opening" data-id="${o.id}" transform="translate(${N(g.cx)} ${N(g.cy)}) rotate(${g.ang})" x="${-g.width * S / 2}" y="${-g.w.t * S / 2 - 5}" width="${g.width * S}" height="${g.w.t * S + 10}" fill="transparent" style="cursor:move"/>`);
+  }
+  // wall lengths
+  for (const w of state.walls) {
+    const on = S2.type === "wall" && S2.id === w.id;
+    if (!showDims && !on) continue;
+    const L = wlen(w); if (L < 0.3 && !on) continue;
+    let ang = Math.atan2(w.y2 - w.y1, w.x2 - w.x1) * 180 / Math.PI;
+    if (ang > 90) ang -= 180; if (ang <= -90) ang += 180;
+    const nx = -(w.y2 - w.y1) / (L || 1), ny = (w.x2 - w.x1) / (L || 1), off = w.t / 2 + 0.17;
+    const mx = (w.x1 + w.x2) / 2 + nx * off, my = (w.y1 + w.y2) / 2 + ny * off;
+    out.push(`<text x="${N(mx)}" y="${N(my)}" transform="rotate(${ang} ${N(mx)} ${N(my)})" font-size="${on ? 17 : 13}" font-weight="${on ? 700 : 400}" text-anchor="middle" dominant-baseline="central" fill="${on ? "#1565c0" : "#8a94a3"}" pointer-events="none">${L.toFixed(2)} m</text>`);
+  }
+  // room names
+  for (const l of state.labels) {
+    const on = S2.type === "label" && S2.id === l.id, fs = l.size * S;
+    if (on) { const tw = Math.max(l.text.length, 2) * fs * 0.56 + 12; out.push(`<rect x="${N(l.x) - tw / 2}" y="${N(l.y) - fs * 0.75}" width="${tw}" height="${fs * 1.5}" rx="6" fill="#e3eefb" stroke="#1565c0" stroke-dasharray="5 3"/>`); }
+    out.push(`<text data-k="label" data-id="${l.id}" x="${N(l.x)}" y="${N(l.y)}" font-size="${fs}" font-weight="600" text-anchor="middle" dominant-baseline="central" fill="#12233d" style="cursor:move">${esc(l.text || "(name)")}</text>`);
+    if (l.sub) out.push(`<text x="${N(l.x)}" y="${N(l.y) + fs * 0.95}" font-size="${fs * 0.6}" text-anchor="middle" dominant-baseline="central" fill="#5b6b82" pointer-events="none">${esc(l.sub)}</text>`);
+  }
+  // measurements
+  for (const d of state.dims) {
+    const on = S2.type === "dim" && S2.id === d.id, L = dist({ x: d.x1, y: d.y1 }, { x: d.x2, y: d.y2 }) || 1;
+    const nx = -(d.y2 - d.y1) / L * 8, ny = (d.x2 - d.x1) / L * 8, col = on ? "#1565c0" : "#d81b60";
+    let ang = Math.atan2(d.y2 - d.y1, d.x2 - d.x1) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang <= -90) ang += 180;
+    const mx = N((d.x1 + d.x2) / 2) + nx * 2.2, my = N((d.y1 + d.y2) / 2) + ny * 2.2;
+    out.push(`<g data-k="dim" data-id="${d.id}" style="cursor:move"><line x1="${N(d.x1)}" y1="${N(d.y1)}" x2="${N(d.x2)}" y2="${N(d.y2)}" stroke="transparent" stroke-width="16"/>` +
+      `<line x1="${N(d.x1)}" y1="${N(d.y1)}" x2="${N(d.x2)}" y2="${N(d.y2)}" stroke="${col}" stroke-width="1.5"/>` +
+      `<path d="M${N(d.x1) - nx} ${N(d.y1) - ny}L${N(d.x1) + nx} ${N(d.y1) + ny}M${N(d.x2) - nx} ${N(d.y2) - ny}L${N(d.x2) + nx} ${N(d.y2) + ny}" stroke="${col}" stroke-width="2"/>` +
+      `<text x="${mx}" y="${my}" transform="rotate(${ang} ${mx} ${my})" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="${col}" paint-order="stroke" stroke="#fff" stroke-width="4">${L.toFixed(2)} m</text></g>`);
+    if (on) for (const [e, x, y] of [["1", d.x1, d.y1], ["2", d.x2, d.y2]]) out.push(`<circle class="noprint" data-k="dimend" data-id="${d.id}" data-end="${e}" cx="${N(x)}" cy="${N(y)}" r="${handleR()}" fill="#fff" stroke="#1565c0" stroke-width="3" style="cursor:crosshair"/>`);
+  }
+  // wall end handles
+  if (S2.type === "wall") {
+    const w = byId(state.walls, S2.id);
+    if (w) for (const e of ["1", "2"]) { const p = getEnd(w, e); out.push(`<circle class="noprint" data-k="end" data-id="${w.id}" data-end="${e}" cx="${N(p.x)}" cy="${N(p.y)}" r="${handleR()}" fill="#fff" stroke="#1565c0" stroke-width="3" style="cursor:crosshair"/>`); }
+  }
+  // scale bar
+  const b = contentBox(), sx = b.x1, sy = b.y2 + 0.9;
+  let bar = `<g pointer-events="none">`;
+  for (let i = 0; i < 5; i++) bar += `<rect x="${N(sx + i)}" y="${N(sy)}" width="${S}" height="8" fill="${i % 2 ? "#fff" : "#12233d"}" stroke="#12233d"/>`;
+  for (let i = 0; i <= 5; i++) bar += `<text x="${N(sx + i)}" y="${N(sy) + 22}" font-size="12" text-anchor="middle" fill="#12233d">${i}${i === 5 ? " m" : ""}</text>`;
+  out.push(bar + "</g>");
+  // wall being drawn
+  if ((mode === "wall" || mode === "measure") && cursor) {
+    if (drawStart) {
+      const L = dist(drawStart, cursor);
+      out.push(`<line x1="${N(drawStart.x)}" y1="${N(drawStart.y)}" x2="${N(cursor.x)}" y2="${N(cursor.y)}" stroke="${mode === "wall" ? "#1565c0" : "#d81b60"}" stroke-opacity=".6" stroke-width="${mode === "wall" ? 10 : 3}" stroke-linecap="square"/>`);
+      out.push(`<text x="${N(cursor.x) + 14}" y="${N(cursor.y) - 14}" font-size="16" font-weight="700" fill="#1565c0">${L.toFixed(2)} m</text>`);
+    }
+    out.push(`<circle cx="${N(cursor.x)}" cy="${N(cursor.y)}" r="${handleR() * 0.8}" fill="${cursor.stuck ? "#2e7d32" : "#1565c0"}"/>`);
+  }
+  world.innerHTML = out.join("");
+  svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`);
+  $("#bUndo").disabled = !undoStack.length; $("#bRedo").disabled = !redoStack.length;
+}
+
+/* ---------- side panel ---------- */
+const HELP = `<h2>Martial Arts Center</h2><p class="small" style="margin-top:-4px">172 High Street hall, Blenheim</p>
+<p class="small">The old Marlborough Senior Citizens hall, Blenheim. Drawn from the 1966 council plan. An idea for Judo, Taekwondo and a Wash and Whirl laundromat under one roof. <b>Nothing is decided.</b></p>
+<h2>How to use</h2>
+<ul>
+<li><b>Add things:</b> pick from <b>+ Judo</b>, <b>+ Taekwondo</b>, <b>+ Laundromat</b> or <b>+ Shared / building</b>, then click on the plan.</li>
+<li><b>Mat areas</b> count the mats for you. Drag the blue corner to make them bigger or smaller.</li>
+<li><b>Colour zones:</b> pick one from <b>+ Colour zone / floor</b>, click, then size it. The box at the top right adds up the m² for each club.</li>
+<li><b>Want an example?</b> Open <b>Versions… → Starter idea</b>.</li>
+<li><b>Move a wall:</b> click it, then drag it. Drag a round end to stretch it. Hold <b>Option ⌥</b> to pull it free.</li>
+<li><b>New wall:</b> press <b>Draw wall</b>. Click to start, click to end. <b>Esc</b> to stop.</li>
+<li><b>Doors and windows:</b> pick from <b>+ Door / window</b>, then click on a wall.</li>
+<li><b>Measure:</b> press <b>📏 Measure</b>, then click two points.</li>
+<li><b>Delete:</b> click the thing, then press <b>Delete</b>. <b>Undo:</b> ⌘Z.</li>
+<li><b>Zoom:</b> scroll or pinch. Drag empty space to move around.</li>
+</ul>
+<div class="note"><b>Sizes come from the 1966 plan</b> (feet changed to metres). The building is about 16.8 × 18.3 m. The main hall is 9.75 m wide. Check on site before building anything.</div>
+<p class="small">Your plan saves by itself in this browser only. Use <b>Save file</b> to keep a copy or send it to someone.</p>
+<p class="small">Done? Press the green <b>Save as PDF</b> button.</p>`;
+
+function getSel() {
+  if (!sel) return null;
+  const list = { wall: state.walls, opening: state.openings, item: state.items, label: state.labels, dim: state.dims }[sel.type];
+  const o = list && byId(list, sel.id);
+  if (!o) { sel = null; return null; }
+  return o;
+}
+const opt = (list, cur) => Object.entries(list).map(([k, d]) => `<option value="${k}" ${k === cur ? "selected" : ""}>${esc(d.name)}</option>`).join("");
+function panel() {
+  const P = $("#panel"), o = getSel();
+  let h = "";
+  if (!o) h = HELP;
+  else if (sel.type === "wall") {
+    h = `<h2>Wall</h2>
+      <label>Length (metres)</label><input type="number" step="0.05" min="0.1" data-f="len" value="${wlen(o).toFixed(2)}">
+      <label>Thickness (mm)</label><input type="number" step="10" min="50" max="500" data-f="t" value="${Math.round(o.t * 1000)}">
+      <div class="row"><button data-a="tIn">Inside wall (100)</button><button data-a="tOut">Outside wall (200)</button></div>
+      <p class="small">A new length moves one end of the wall. Walls joined to that end follow. Lengths are measured centre to centre.</p>
+      <div class="row"><button data-a="split">Split in two</button><button data-a="del" class="danger">Delete wall</button></div>
+      <p class="small">Drag the wall to move it. Drag a round end to stretch it. Hold Option ⌥ to pull it free of its neighbours.</p>`;
+  } else if (sel.type === "opening") {
+    const isWin = /^(window|bigwin|gap|hatch)$/.test(o.type), nm = (OPEN[o.type] || OPEN.door).name;
+    h = `<h2>${esc(nm)}</h2>
+      <label>Type</label><select data-f="otype">${opt(OPEN, o.type)}</select>
+      <label>Width (metres)</label><input type="number" step="0.05" min="0.3" max="6" data-f="ow" value="${o.w}">
+      ${isWin ? "" : `<div class="row"><button data-a="side">Flip to other side</button><button data-a="hinge">Flip left / right</button></div>`}
+      <div class="row"><button data-a="del" class="danger">Delete</button></div>
+      <p class="small">Drag it along the wall, or onto another wall.</p>`;
+  } else if (sel.type === "item") {
+    const z = o.kind === "zone", k = z ? { name: (FLOORS[o.floor] || FLOORS.deck).name } : (KINDS[o.kind] || { name: o.kind });
+    h = `<h2>${esc(k.name)}</h2>
+      ${z ? `<label>Type of area</label><select data-f="floor">${opt(FLOORS, o.floor || "deck")}</select>` : ""}
+      <label>Width (metres)</label><input type="number" step="0.05" min="0.1" data-f="iw" value="${o.w}">
+      <label>${z ? "Length" : "Depth"} (metres)</label><input type="number" step="0.05" min="0.1" data-f="ih" value="${o.h}">
+      <label>Words on it (optional)</label><input type="text" data-f="itext" value="${esc(o.text || "")}">
+      ${z ? `<label class="chk" style="color:inherit"><input type="checkbox" data-f="area" ${o.area !== false ? "checked" : ""}> Show the area in m²</label>` : ""}
+      <div class="row"><button data-a="rot">Turn 90°</button><button data-a="rot45">Turn 45°</button><button data-a="copy">Copy</button><button data-a="del" class="danger">Delete</button></div>
+      <p class="small">Drag to move. Drag the blue corner square to change the size.</p>`;
+  } else if (sel.type === "label") {
+    h = `<h2>Room name</h2>
+      <label>Name</label><input type="text" data-f="ltext" value="${esc(o.text)}">
+      <label>Second line (optional, e.g. 3.6 × 4.0 m)</label><input type="text" data-f="lsub" value="${esc(o.sub || "")}">
+      <label>Size</label><select data-f="lsize">
+        ${[[0.16, "Small"], [0.24, "Medium"], [0.3, "Normal"], [0.4, "Big"]].map(([v, n]) => `<option value="${v}" ${Math.abs(o.size - v) < 0.001 ? "selected" : ""}>${n}</option>`).join("")}
+      </select>
+      <div class="row"><button data-a="del" class="danger">Delete name</button></div>
+      <p class="small">Drag it to move it.</p>`;
+  } else if (sel.type === "dim") {
+    h = `<h2>Measurement</h2>
+      <p style="font-size:22px;font-weight:700;margin:6px 0">${dist({ x: o.x1, y: o.y1 }, { x: o.x2, y: o.y2 }).toFixed(2)} m</p>
+      <div class="row"><button data-a="del" class="danger">Delete measurement</button></div>
+      <p class="small">Drag the line to move it. Drag a round end to measure something else. It prints on the PDF too.</p>`;
+  }
+  if (o) h += `<div class="row"><button data-a="done">Done</button></div>`;
+  P.innerHTML = h;
+  P.querySelectorAll("[data-f]").forEach(inp => {
+    const val = () => inp.type === "checkbox" ? inp.checked : inp.value;
+    inp.addEventListener("focus", beginEdit);
+    inp.addEventListener("input", () => { beginEdit(); applyField(inp.dataset.f, val()); render(); });
+    inp.addEventListener("change", () => { applyField(inp.dataset.f, val()); endEdit(); render(); if (inp.tagName === "SELECT") panel(); });
+    inp.addEventListener("blur", () => endEdit());
+  });
+  P.querySelectorAll("[data-a]").forEach(b => b.addEventListener("click", () => act(b.dataset.a)));
+}
+function applyField(f, v) {
+  const o = getSel(); if (!o) return;
+  const n = parseFloat(v);
+  if (f === "len" && n > 0.05) setWallLength(o, n);
+  else if (f === "t" && n >= 30) o.t = clamp(n, 30, 600) / 1000;
+  else if (f === "ow" && n >= 0.2) o.w = clamp(n, 0.2, 6);
+  else if (f === "otype" && OPEN[v]) { if (o.type !== v) { o.type = v; o.w = OPEN[v].w; } }
+  else if (f === "iw" && n >= 0.05) o.w = clamp(n, 0.05, 40);
+  else if (f === "ih" && n >= 0.05) o.h = clamp(n, 0.05, 40);
+  else if (f === "floor" && FLOORS[v]) o.floor = v;
+  else if (f === "area") o.area = !!v;
+  else if (f === "itext") o.text = v;
+  else if (f === "ltext") o.text = v;
+  else if (f === "lsub") o.sub = v;
+  else if (f === "lsize") o.size = n;
+}
+function act(a) {
+  const o = getSel();
+  if (a === "done") { sel = null; render(); panel(); return; }
+  if (!o) return;
+  change(() => {
+    if (a === "del") deleteSel();
+    else if (a === "rot") o.rot = ((o.rot || 0) + 90) % 360;
+    else if (a === "rot45") o.rot = ((o.rot || 0) + 45) % 360;
+    else if (a === "tIn") o.t = 0.1;
+    else if (a === "tOut") o.t = 0.2;
+    else if (a === "copy") { const c = { ...o, id: nid(), x: r2(o.x + 0.3), y: r2(o.y + 0.3) }; state.items.push(c); sel = { type: "item", id: c.id }; }
+    else if (a === "side") o.side = -(o.side || 1);
+    else if (a === "hinge") o.hinge = -(o.hinge || 1);
+    else if (a === "split") {
+      const m = { x: r2((o.x1 + o.x2) / 2), y: r2((o.y1 + o.y2) / 2) }, L = wlen(o);
+      const nw = { id: nid(), x1: m.x, y1: m.y, x2: o.x2, y2: o.y2, t: o.t };
+      for (const op of state.openings) if (op.wall === o.id && op.at > L / 2) { op.wall = nw.id; op.at = r2(op.at - L / 2); }
+      o.x2 = m.x; o.y2 = m.y; state.walls.push(nw);
+    }
+  });
+}
+function deleteSel() {
+  const o = getSel(); if (!o) return;
+  if (sel.type === "wall") { state.walls = state.walls.filter(w => w !== o); state.openings = state.openings.filter(p => p.wall !== o.id); }
+  else if (sel.type === "opening") state.openings = state.openings.filter(p => p !== o);
+  else if (sel.type === "item") state.items = state.items.filter(p => p !== o);
+  else if (sel.type === "label") state.labels = state.labels.filter(p => p !== o);
+  else if (sel.type === "dim") state.dims = state.dims.filter(p => p !== o);
+  sel = null;
+}
+
+/* ---------- modes ---------- */
+function setMode(m, kind) {
+  mode = m; placeKind = kind || null; drawStart = null; cursor = null;
+  $("#mSelect").classList.toggle("on", m === "select");
+  $("#mWall").classList.toggle("on", m === "wall");
+  $("#mMeasure").classList.toggle("on", m === "measure");
+  $("#aLabel").classList.toggle("on", m === "place" && kind === "label");
+  svg.style.cursor = m === "select" ? "default" : "crosshair";
+  let hint = "";
+  if (m === "wall") hint = "Click to start the wall. Click again to end it. Keep clicking to add more. Press Esc to stop.";
+  else if (m === "measure") hint = "Click the first point, then the second point. Press Esc to stop.";
+  else if (m === "place") {
+    if (kind === "label") hint = "Click where the room name should go.";
+    else if (kind.startsWith("op:")) hint = `Click on a wall to put the ${OPEN[kind.slice(3)].name.toLowerCase()} there.`;
+    else if (kind.startsWith("zone:")) hint = `Click where the ${FLOORS[kind.slice(5)].name.toLowerCase()} should go. Then drag its blue corner to size it.`;
+    else hint = `Click where the ${KINDS[kind].name.toLowerCase()} should go.` + (KINDS[kind].w > 3 ? " Then drag its blue corner to size it." : "");
+  }
+  $("#hint").textContent = hint;
+  render();
+}
+function place(p) {
+  const k = placeKind;
+  if (k.startsWith("op:")) {
+    const type = k.slice(3), n = nearestWall(p, 1.5);
+    if (!n) { $("#hint").textContent = "That's too far from a wall. Click right on a wall."; return; }
+    const o = { id: nid(), type, wall: n.w.id, at: snap(n.s * wlen(n.w), 0.05), w: OPEN[type].w, side: 1, hinge: 1 };
+    change(() => { state.openings.push(o); sel = { type: "opening", id: o.id }; });
+  } else if (k === "label") {
+    const l = { id: nid(), text: "New room", x: SN(p.x, 0.05), y: SN(p.y, 0.05), size: 0.3 };
+    change(() => { state.labels.push(l); sel = { type: "label", id: l.id }; });
+    setMode("select"); const inp = $('#panel [data-f="ltext"]'); if (inp) { inp.focus(); inp.select(); } return;
+  } else if (k.startsWith("zone:")) {
+    const it = { id: nid(), kind: "zone", floor: k.slice(5), x: SN(p.x, 0.05), y: SN(p.y, 0.05), w: 4, h: 4, rot: 0, text: "", area: true };
+    change(() => { state.items.push(it); sel = { type: "item", id: it.id }; });
+  } else {
+    const d = KINDS[k];
+    const it = { id: nid(), kind: k, x: SN(p.x, 0.05), y: SN(p.y, 0.05), w: d.w, h: d.h, rot: 0, text: d.text || "" };
+    change(() => { state.items.push(it); sel = { type: "item", id: it.id }; });
+  }
+  setMode("select");
+}
+
+/* ---------- mouse and touch ---------- */
+svg.addEventListener("contextmenu", e => { if (mode === "wall" || mode === "measure") { e.preventDefault(); drawStart = null; render(); } });
+svg.addEventListener("pointerdown", e => {
+  if (e.button === 2) return;
+  const p = ptr(e);
+  if (mode === "wall") {
+    const q = snapPoint(p, drawStart);
+    if (drawStart && dist(drawStart, q) > 0.05) {
+      change(() => state.walls.push({ id: nid(), x1: drawStart.x, y1: drawStart.y, x2: r2(q.x), y2: r2(q.y), t: 0.1 }));
+    }
+    drawStart = { x: r2(q.x), y: r2(q.y) }; cursor = q; render(); return;
+  }
+  if (mode === "measure") {
+    const q = snapPoint(p, drawStart);
+    if (!drawStart) { drawStart = { x: r2(q.x), y: r2(q.y) }; cursor = q; render(); return; }
+    if (dist(drawStart, q) > 0.05) {
+      const d = { id: nid(), x1: drawStart.x, y1: drawStart.y, x2: r2(q.x), y2: r2(q.y) };
+      change(() => { state.dims.push(d); sel = { type: "dim", id: d.id }; });
+    }
+    setMode("select"); panel(); return;
+  }
+  if (mode === "place") { place(p); return; }
+  const t = e.target.closest("[data-k]");
+  const k = t && t.dataset.k, id = t && t.dataset.id;
+  svg.setPointerCapture(e.pointerId);
+  if (!k) { sel = null; drag = { kind: "pan", cx: e.clientX, cy: e.clientY, v: { ...view } }; render(); panel(); return; }
+  beginEdit();
+  const free = e.altKey;
+  if (k === "end") {
+    const w = byId(state.walls, id), end = t.dataset.end, grp = endGroup(w, end, free);
+    drag = { kind: "end", w, end, grp, skip: new Set(grp.map(([a, b]) => a.id + b)) };
+    sel = { type: "wall", id };
+  } else if (k === "wall") {
+    const w = byId(state.walls, id), grp = wallGroup(w, free);
+    drag = { kind: "wall", start: p, grp, orig: grp.map(([a, b]) => getEnd(a, b)) };
+    sel = { type: "wall", id };
+  } else if (k === "opening") { drag = { kind: "opening", o: byId(state.openings, id) }; sel = { type: "opening", id }; }
+  else if (k === "item") { const it = byId(state.items, id); drag = { kind: "item", it, off: { x: p.x - it.x, y: p.y - it.y } }; sel = { type: "item", id }; }
+  else if (k === "resize") { drag = { kind: "resize", it: byId(state.items, id) }; sel = { type: "item", id }; }
+  else if (k === "dim") { const d = byId(state.dims, id); drag = { kind: "dim", d, start: p, orig: { ...d } }; sel = { type: "dim", id }; }
+  else if (k === "dimend") { drag = { kind: "dimend", d: byId(state.dims, id), end: t.dataset.end }; sel = { type: "dim", id }; }
+  else if (k === "label") { const l = byId(state.labels, id); drag = { kind: "label", l, off: { x: p.x - l.x, y: p.y - l.y } }; sel = { type: "label", id }; }
+  render(); panel();
+});
+svg.addEventListener("pointermove", e => {
+  const p = ptr(e);
+  if (mode === "wall" || mode === "measure") { cursor = snapPoint(p, drawStart); render(); return; }
+  if (!drag) return;
+  if (drag.kind === "pan") {
+    const k = drag.v.w / svg.clientWidth;
+    view.x = drag.v.x - (e.clientX - drag.cx) * k; view.y = drag.v.y - (e.clientY - drag.cy) * k;
+    render(); return;
+  }
+  if (drag.kind === "end") {
+    const other = getEnd(drag.w, drag.end === "1" ? "2" : "1");
+    const q = snapPoint(p, other, drag.skip);
+    for (const [w, e2] of drag.grp) setEnd(w, e2, q);
+  } else if (drag.kind === "wall") {
+    const d = { x: SN(p.x - drag.start.x, 0.1), y: SN(p.y - drag.start.y, 0.1) };
+    drag.grp.forEach(([w, e2], i) => setEnd(w, e2, { x: drag.orig[i].x + d.x, y: drag.orig[i].y + d.y }));
+  } else if (drag.kind === "opening") {
+    const n = nearestWall(p, 1.2);
+    if (n) { drag.o.wall = n.w.id; drag.o.at = SN(n.s * wlen(n.w), 0.05); }
+  } else if (drag.kind === "item") {
+    drag.it.x = SN(p.x - drag.off.x, 0.05); drag.it.y = SN(p.y - drag.off.y, 0.05);
+  } else if (drag.kind === "resize") {
+    const it = drag.it, a = -(it.rot || 0) * Math.PI / 180, dx = p.x - it.x, dy = p.y - it.y;
+    const lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
+    it.w = Math.max(0.1, SN(Math.abs(lx) * 2, 0.05)); it.h = Math.max(0.1, SN(Math.abs(ly) * 2, 0.05));
+  } else if (drag.kind === "label") {
+    drag.l.x = SN(p.x - drag.off.x, 0.05); drag.l.y = SN(p.y - drag.off.y, 0.05);
+  } else if (drag.kind === "dim") {
+    const dx = SN(p.x - drag.start.x, 0.05), dy = SN(p.y - drag.start.y, 0.05), o = drag.d;
+    o.x1 = r2(drag.orig.x1 + dx); o.y1 = r2(drag.orig.y1 + dy); o.x2 = r2(drag.orig.x2 + dx); o.y2 = r2(drag.orig.y2 + dy);
+  } else if (drag.kind === "dimend") {
+    const o = drag.d, other = drag.end === "1" ? { x: o.x2, y: o.y2 } : { x: o.x1, y: o.y1 }, q = snapPoint(p, other);
+    if (drag.end === "1") { o.x1 = r2(q.x); o.y1 = r2(q.y); } else { o.x2 = r2(q.x); o.y2 = r2(q.y); }
+  }
+  render();
+});
+function endDrag() { if (!drag) return; const was = drag.kind; drag = null; if (was !== "pan") { endEdit(); render(); panel(); } }
+svg.addEventListener("pointerup", endDrag);
+svg.addEventListener("pointercancel", endDrag);
+svg.addEventListener("dblclick", () => { if (mode === "wall") { drawStart = null; render(); } });
+svg.addEventListener("wheel", e => {
+  e.preventDefault();
+  const f = Math.exp(clamp(e.deltaY, -100, 100) * (e.ctrlKey ? 0.01 : 0.002));
+  zoomAt(f, e);
+}, { passive: false });
+function zoomAt(f, e) {
+  const nw = clamp(view.w * f, 200, 20000); f = nw / view.w;
+  let px = view.x + view.w / 2, py = view.y + view.h / 2;
+  if (e) { const p = ptr(e); px = p.x * S; py = p.y * S; }
+  view.x = px - (px - view.x) * f; view.y = py - (py - view.y) * f; view.w *= f; view.h *= f;
+  render();
+}
+function fit() {
+  const b = contentBox(), pad = 1.2;
+  const cw = svg.clientWidth || 1000, ch = svg.clientHeight || 700;
+  let w = (b.x2 - b.x1 + pad * 2) * S, h = (b.y2 - b.y1 + pad * 2 + 0.8) * S;
+  if (w / h < cw / ch) w = h * cw / ch; else h = w * ch / cw;
+  const cx = (b.x1 + b.x2) / 2 * S, cy = ((b.y1 + b.y2) / 2 + 0.4) * S;
+  view = { x: cx - w / 2, y: cy - h / 2, w, h };
+  render();
+}
+function keepAspect() { const cw = svg.clientWidth, ch = svg.clientHeight; if (cw && ch) { view.h = view.w * ch / cw; render(); } }
+window.addEventListener("resize", keepAspect);
+
+/* ---------- keys ---------- */
+document.addEventListener("keydown", e => {
+  const typing = /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+  const mod = e.metaKey || e.ctrlKey;
+  if (mod && e.key.toLowerCase() === "z") { if (typing) document.activeElement.blur(); e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); return; }
+  if (mod && e.key.toLowerCase() === "p") { e.preventDefault(); savePdf(); return; }
+  if (typing) return;
+  if (e.key === "Escape") { if (mode !== "select") setMode("select"); else { sel = null; render(); panel(); } }
+  else if ((e.key === "Delete" || e.key === "Backspace") && sel) { e.preventDefault(); change(deleteSel); }
+  else if (e.key.toLowerCase() === "r" && sel && sel.type === "item") act("rot");
+  else if (e.key.startsWith("Arrow") && sel) {
+    e.preventDefault();
+    const st = e.shiftKey ? 0.5 : 0.1, dx = e.key === "ArrowLeft" ? -st : e.key === "ArrowRight" ? st : 0, dy = e.key === "ArrowUp" ? -st : e.key === "ArrowDown" ? st : 0;
+    const o = getSel(); if (!o) return;
+    change(() => {
+      if (sel.type === "wall") for (const [w, en] of wallGroup(o, e.altKey)) { const q = getEnd(w, en); setEnd(w, en, { x: q.x + dx, y: q.y + dy }); }
+      else if (sel.type === "item" || sel.type === "label") { o.x = r2(o.x + dx); o.y = r2(o.y + dy); }
+    });
+  }
+});
+
+/* ---------- toolbar ---------- */
+function fillMenu(selEl, list, prefix, menu) {
+  const groups = {};
+  for (const [k, d] of Object.entries(list)) { if (k === "zone" || (menu && d.m !== menu)) continue; const g = d.g || ""; (groups[g] = groups[g] || []).push([k, d]); }
+  for (const [g, arr] of Object.entries(groups)) {
+    const og = g ? document.createElement("optgroup") : selEl; if (g) og.label = g;
+    for (const [k, d] of arr) { const op = document.createElement("option"); op.value = prefix + k; op.textContent = d.name; og.appendChild(op); }
+    if (g) selEl.appendChild(og);
+  }
+  selEl.addEventListener("change", e => { const k = e.target.value; e.target.value = ""; e.target.blur(); if (k) { sel = null; panel(); setMode("place", k); } });
+}
+fillMenu($("#aJudo"), KINDS, "", "judo"); fillMenu($("#aTkd"), KINDS, "", "tkd"); fillMenu($("#aLaundry"), KINDS, "", "laundry"); fillMenu($("#aShared"), KINDS, "", "shared"); fillMenu($("#aOpen"), OPEN, "op:"); fillMenu($("#aZone"), FLOORS, "zone:");
+$("#mMeasure").onclick = () => { sel = null; panel(); setMode("measure"); };
+$("#cSnap").onchange = e => { snapOn = e.target.checked; };
+$("#cOrig").onchange = e => { showOrig = e.target.checked; render(); };
+$("#mSelect").onclick = () => setMode("select");
+$("#mWall").onclick = () => { sel = null; panel(); setMode("wall"); };
+$("#aLabel").onclick = () => setMode("place", "label");
+$("#bUndo").onclick = undo; $("#bRedo").onclick = redo;
+$("#zIn").onclick = () => zoomAt(1 / 1.25); $("#zOut").onclick = () => zoomAt(1.25); $("#zFit").onclick = fit;
+$("#cDims").onchange = e => { showDims = e.target.checked; render(); };
+$("#cJoin").onchange = e => { joinCorners = e.target.checked; };
+$("#planName").addEventListener("focus", beginEdit);
+$("#planName").addEventListener("input", e => { state.name = e.target.value; });
+$("#planName").addEventListener("change", () => endEdit());
+$("#bReset").onclick = () => {
+  if (!confirm("Start again from the hall as drawn in 1966?\n\nYour changes will go. (You can still press Undo straight after.)")) return;
+  change(() => { state = defaultHouse(); sel = null; });
+  $("#planName").value = state.name; fit();
+};
+$("#bSaveFile").onclick = () => {
+  const blob = new Blob([JSON.stringify(state, null, 1)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = (state.name || "hall plan").replace(/[^\w\- ]+/g, "").trim() + ".json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+$("#bOpenFile").onclick = () => $("#fileIn").click();
+$("#fileIn").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const s = JSON.parse(await f.text());
+    if (!Array.isArray(s.walls)) throw new Error("not a plan");
+    change(() => { state = tidy(s); sel = null; });
+    $("#planName").value = state.name; fit();
+  } catch (err) { alert("That file isn't a plan saved from this page."); }
+  e.target.value = "";
+};
+
+/* ---------- Save as PDF (print) ---------- */
+let savedView = null;
+function beforePrint() {
+  if (savedView) return;
+  savedView = { ...view }; sel = null; drawStart = null; cursor = null;
+  if (mode !== "select") setMode("select");
+  const b = contentBox(), pad = 0.6;
+  view = { x: (b.x1 - pad) * S, y: (b.y1 - pad) * S, w: (b.x2 - b.x1 + pad * 2) * S, h: (b.y2 - b.y1 + pad * 2 + 1.2) * S };
+  $("#phName").textContent = state.name || "Martial Arts Center plan";
+  $("#phNote").innerHTML = "Printed " + new Date().toLocaleDateString("en-NZ", { day: "numeric", month: "long", year: "numeric" }) + "<br>172 High Street, Blenheim · sizes from the 1966 council plan — check on site.";
+  render(); panel();
+}
+function afterPrint() { if (!savedView) return; view = savedView; savedView = null; keepAspect(); }
+window.addEventListener("beforeprint", beforePrint);
+window.addEventListener("afterprint", afterPrint);
+function savePdf() { beforePrint(); setTimeout(() => { window.print(); }, 50); }
+$("#bPdf").onclick = savePdf;
+const PAPER_H = { "A4 landscape": "165mm", "A4 portrait": "250mm", "A3 landscape": "250mm", "A3 portrait": "370mm" };
+function setPaper(v) {
+  if (!PAPER_H[v]) v = "A4 landscape";
+  $("#paper").value = v;
+  $("#pageStyle").textContent = `@page{size:${v};margin:12mm}`;
+  document.documentElement.style.setProperty("--ph", PAPER_H[v]);
+  try { localStorage.setItem(KEY + "-paper", v); } catch (e) {}
+}
+$("#paper").onchange = e => setPaper(e.target.value);
+try { setPaper(localStorage.getItem(KEY + "-paper") || "A4 landscape"); } catch (e) { setPaper("A4 landscape"); }
+
+/* ---------- versions: keep several layouts to compare ---------- */
+const VKEY = KEY + "-versions";
+const getVers = () => { try { return JSON.parse(localStorage.getItem(VKEY)) || []; } catch (e) { return []; } };
+const putVers = v => { try { localStorage.setItem(VKEY, JSON.stringify(v)); } catch (e) { alert("Couldn't keep it. The browser is full."); } };
+function refreshVersions() {
+  const el = $("#vers"), v = getVers();
+  el.innerHTML = `<option value="">Versions…</option><option value="keep">Keep this layout as a version…</option><optgroup label="Starter ideas"><option value="idea1">Starter idea: mats in hall, laundromat in supper room</option></optgroup>` +
+    (v.length ? `<optgroup label="Open a kept version">${v.map((x, i) => `<option value="v${i}">${esc(x.name)} (${esc(x.date)})</option>`).join("")}</optgroup><option value="del">Delete a kept version…</option>` : "");
+}
+$("#vers").onchange = e => {
+  const val = e.target.value; e.target.value = ""; e.target.blur();
+  const v = getVers();
+  if (val === "idea1") {
+    if (!confirm("Open the starter idea?\n\nYour layout now is replaced. Press Undo to get it back, or keep it as a version first.")) return;
+    change(() => { state = ideaOne(); sel = null; });
+    $("#planName").value = state.name; fit(); return;
+  }
+  if (val === "keep") {
+    const name = prompt("Name for this version (e.g. Kitchen moved to the back):", `Layout ${v.length + 1}`);
+    if (!name) return;
+    v.push({ name, date: new Date().toLocaleDateString("en-NZ", { day: "numeric", month: "short" }), plan: JSON.parse(JSON.stringify(state)) });
+    putVers(v); refreshVersions(); $("#hint").textContent = `Kept "${name}". Open it any time from Versions.`; setTimeout(() => { if (mode === "select") $("#hint").textContent = ""; }, 4000);
+  } else if (val.startsWith("v")) {
+    const x = v[+val.slice(1)]; if (!x) return;
+    if (!confirm(`Open "${x.name}"?\n\nYour layout now is replaced. Press Undo to get it back.`)) return;
+    change(() => { state = tidy(JSON.parse(JSON.stringify(x.plan))); sel = null; });
+    $("#planName").value = state.name; fit();
+  } else if (val === "del") {
+    const n = prompt("Type the number of the version to delete:\n\n" + v.map((x, i) => `${i + 1}. ${x.name}`).join("\n"));
+    const i = parseInt(n, 10) - 1; if (!(i >= 0 && i < v.length)) return;
+    if (!confirm(`Delete "${v[i].name}"? This can't be undone.`)) return;
+    v.splice(i, 1); putVers(v); refreshVersions();
+  }
+};
+refreshVersions();
+
+/* ---------- start ---------- */
+state = load();
+$("#planName").value = state.name || "Martial Arts Center plan";
+panel();
+requestAnimationFrame(fit);
+</script>
+</body>
+</html>
